@@ -22,21 +22,60 @@ TypeScript, written against a written spec rather than against the old code.
 The predecessors are not public; `spec/CHANGES-FROM-V1.md` records what they
 did and every place 2.0 deliberately differs.
 
+## Use it
+
+**In a browser, nothing to install:** [ahaducode.com](https://ahaducode.com) —
+lessons in Amharic and English, a reference, and a playground.
+
+**On your own computer, offline:** with [Node.js](https://nodejs.org) 20 or
+later installed,
+
+```sh
+npm install -g @halemneh/ahadu
+```
+
+After that one install nothing needs the internet. Write a program in any
+editor that saves UTF-8, save it as `something.ahadu`, and run it:
+
+```sh
+ahadu ሰላም.ahadu            # run a program
+ahadu                       # the REPL: type Ahadu a line at a time
+ahadu check ሰላም.ahadu      # report errors without running
+ahadu trace ሰላም.ahadu      # watch every statement and its value
+```
+
+Errors come out in Amharic with their code, line and column, the same as on
+the site. The package also carries the language specification
+(`spec/LANGUAGE.md`) and the example programs (`examples/`) — `npm root -g`
+says where it was installed.
+
+To type Ge'ez you need an Amharic keyboard layout, which Windows, macOS and
+Linux all include, and a font with Ethiopic in it (Nyala or Ebrima on Windows,
+Kefa on macOS, or the free Noto Sans Ethiopic). On Windows, use Windows
+Terminal rather than the old console window, which cannot draw Ge'ez.
+
+**From JavaScript:** the package is an ES module with types.
+
+```js
+import { tokenize, parse, run } from '@halemneh/ahadu';
+
+const { program } = parse(tokenize('ጻፍ(ደምር([1፣ 2፣ 3]))').tokens);
+run(program, { write: (text) => process.stdout.write(text), readLine: () => '' });
+// 6
+```
+
+`run` loads the standard library, as every host must (LANGUAGE.md §8.5);
+`@halemneh/ahadu/interpreter` is the bare interpreter, with only the
+built-ins. The lexer and parser never throw: problems come back as
+diagnostics.
+
 ## Status
 
-| | |
-| --- | --- |
-| Language specification | **complete** — [`spec/LANGUAGE.md`](spec/LANGUAGE.md) |
-| Gap analysis of v1 | **complete** — [`spec/CHANGES-FROM-V1.md`](spec/CHANGES-FROM-V1.md) |
-| Conformance corpus | 54 cases, every error code in the spec exercised |
-| **Lexer** | **done** |
-| **Parser** | **done** |
-| **Interpreter** | **done** |
-| **CLI and REPL** | **done** |
-| **Playground** | **done** — 1,308 tests |
-
-Implementation order and the acceptance bar for each stage are in
-[`ROADMAP.md`](ROADMAP.md).
+The specification, the lexer, parser and interpreter, the CLI and REPL, the
+playground and the site are complete; [`ROADMAP.md`](ROADMAP.md) records the
+order they were built in and the bar each had to clear. `npm run check` runs
+the whole test suite, including a conformance corpus with a case for every
+error code in the spec.
 
 2.0 starts from a written specification because the two predecessor
 implementations did not agree on the language. The most serious disagreement:
@@ -117,14 +156,14 @@ Both ASCII and Ethiopic forms work everywhere: `፦` or `:-`, `፣` or `,`, `‹
 `<`, `&` or `እና`, `!` or `ተቃርኖ`, and `፳፩` or `21`. Write whichever your
 keyboard gives you.
 
-## Getting started
+## Working on Ahadu
 
 ```sh
 npm install
 npm run check          # lint, format, build, test
 ```
 
-Ahadu programs run today:
+From a clone, the CLI runs from `dist/`:
 
 ```sh
 npm run build

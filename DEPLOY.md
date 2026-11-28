@@ -279,3 +279,42 @@ with:
 ```sh
 gh workflow enable health.yml
 ```
+
+## The npm package
+
+`@halemneh/ahadu` is what someone installs to use Ahadu offline: the `ahadu`
+command, the language spec and the examples (`npm install -g @halemneh/ahadu`).
+It is independent of the site — nothing about hosting changes when it is
+published.
+
+### Once, before the first release
+
+1. **An npm account that owns the `@halemneh` scope.** The scope is the
+   account name, so the account must be called `halemneh` (or be an npm
+   organisation of that name). Turn on two-factor authentication.
+2. **A token for CI.** npmjs.com → Access Tokens → *Generate new token* →
+   *Granular access token*: read and write, for the `@halemneh/ahadu`
+   package only, with an expiry you will remember to renew.
+3. **Give it to the repository:** Settings → Secrets and variables → Actions →
+   *New repository secret*, named `NPM_TOKEN`.
+
+### Each release
+
+1. Bump the version on a branch and merge it, with a PR like any other:
+   `npm version patch --no-git-tag-version` (or `minor`, `major`) changes
+   `package.json` and the lockfile. `VERSION` in `src/index.ts` must match —
+   a test fails if it does not.
+2. On GitHub, **Releases → Draft a new release**, with a new tag named for the
+   version with a `v` in front (`v2.0.1`), on `main`. Publish it.
+3. `.github/workflows/release.yml` checks the tag matches the version, runs
+   every check, builds from a clean `dist/`, and publishes with provenance.
+
+To see exactly what would be published, without publishing:
+
+```sh
+npm pack --dry-run
+```
+
+The first release can also be published from your own machine, if you would
+rather not set up the token first: `npm login`, then `npm publish` from a clean
+checkout of `main`. `prepublishOnly` runs `npm run check` first either way.

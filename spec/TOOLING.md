@@ -6,6 +6,13 @@ development, and a browser playground for learners.
 
 ## 1. CLI — `ahadu`
 
+Distributed as the npm package `@halemneh/ahadu` (`npm install -g
+@halemneh/ahadu`), which needs Node.js 20 or later and nothing else — no
+dependencies, and no network once installed. The package carries the
+compiled stages, the CLI, `spec/LANGUAGE.md`, `GRAMMAR.ebnf`, this document
+and `examples/`; never the website. It is built from a clean `dist/` and
+published only after `npm run check` passes (DEPLOY.md).
+
 ```
 ahadu <file.ahadu>            run a program
 ahadu                         start the REPL

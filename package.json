@@ -5,6 +5,14 @@
   "type": "module",
   "license": "MIT",
   "author": "Hailemichael Alemneh",
+  "homepage": "https://ahaducode.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/halemneh/ahadu-2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/halemneh/ahadu-2/issues"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
@@ -12,7 +20,12 @@
   },
   "files": [
     "dist/",
-    "spec/"
+    "!dist/**/*.map",
+    "spec/LANGUAGE.md",
+    "spec/GRAMMAR.ebnf",
+    "spec/TOOLING.md",
+    "spec/CHANGES-FROM-V1.md",
+    "examples/"
   ],
   "exports": {
     ".": {
@@ -37,6 +50,7 @@
     }
   },
   "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "tsc",
     "dev": "tsc --watch",
     "repl": "npm run build && node dist/cli/main.js",
@@ -58,7 +72,9 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"{src,tests,tools}/**/*.ts\"",
     "format:check": "prettier --check \"{src,tests,tools}/**/*.ts\"",
-    "check": "npm run lint && npm run format:check && npm run build && npm test"
+    "check": "npm run lint && npm run format:check && npm run build && npm test",
+    "prepack": "npm run clean && npm run build",
+    "prepublishOnly": "npm run check"
   },
   "keywords": [
     "amharic",
@@ -85,5 +101,8 @@
     "typescript-eslint": "^8.56.1",
     "vite": "^7.1.5",
     "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

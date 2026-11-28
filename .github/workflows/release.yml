@@ -1,0 +1,58 @@
+# Publishes @halemneh/ahadu to npm when a GitHub release is published.
+#
+# Make a release whose tag is the package version with a `v` in front —
+# `v2.0.0` for "version": "2.0.0" — and this checks, builds and publishes
+# it. A tag that does not match package.json is refused rather than
+# publishing something other than what the release says.
+#
+# Needs one repository secret, NPM_TOKEN: an npm "granular access token"
+# with read and write access to @halemneh/ahadu only. See DEPLOY.md.
+#
+# `--provenance` attaches a signed statement of which commit and workflow
+# built the package, which npm shows on the package page. It is why this job
+# can mint an OIDC token, and the only thing it can do with one.
+#
+# Actions are pinned to commit SHAs, not tags, because a tag can be moved.
+
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: The release tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "Release tag $TAG does not match package.json ($version)."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      # `prepublishOnly` runs `npm run check` and `prepack` builds from a
+      # clean dist/, so nothing that fails the checks, and nothing stale, is
+      # published.
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

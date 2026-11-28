@@ -14,11 +14,30 @@ describe('package metadata', () => {
     expect(VERSION).toBe(pkg.version);
   });
 
-  it('the spec ships with the package', () => {
+  it('ships the language spec, the grammar and the examples', () => {
     const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
       files: string[];
     };
-    expect(pkg.files).toContain('spec/');
+    // What a learner using `ahadu` offline needs to read the language and try
+    // it; the site's own spec (SITE.md) is about the website, not Ahadu.
+    expect(pkg.files).toEqual(
+      expect.arrayContaining(['spec/LANGUAGE.md', 'spec/GRAMMAR.ebnf', 'examples/']),
+    );
+    // Source maps point into src/, which is not published.
+    expect(pkg.files).toContain('!dist/**/*.map');
+  });
+
+  it('can be published publicly, from a clean build, only once the checks pass', () => {
+    const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
+      publishConfig?: { access?: string };
+      scripts: Record<string, string>;
+      bin: Record<string, string>;
+    };
+    // A scoped package is private unless told otherwise.
+    expect(pkg.publishConfig?.access).toBe('public');
+    expect(pkg.scripts.prepack).toContain('clean');
+    expect(pkg.scripts.prepublishOnly).toContain('check');
+    expect(pkg.bin.ahadu).toBe('dist/cli/main.js');
   });
 });
 
