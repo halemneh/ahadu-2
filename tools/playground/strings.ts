@@ -66,6 +66,8 @@ export interface Strings {
   /** In the console's line while a program waits at አንብብ. */
   readonly consoleAnswer: string;
   readonly statusWaiting: string;
+  /** The handle between the editor and the panels. */
+  readonly resizePanel: string;
 
   /** The contact dialog, shared with every other page. */
   readonly contact: string;
@@ -150,6 +152,7 @@ const amharic: Strings = {
   consoleCode: 'የአሃዱ ኮድ ይጻፉ — Enter ያሂደዋል',
   consoleAnswer: 'መልስዎን ይጻፉ — Enter ይልከዋል',
   statusWaiting: 'መልስዎን ይጠብቃል',
+  resizePanel: 'የውጤት ሰሌዳውን ቁመት ቀይር',
   findLabel: 'ማጣቀሻውን ፈልግ',
   contact: 'አግኙን',
   contactTitle: 'መልእክት ይላኩ',
@@ -226,6 +229,7 @@ const english: Strings = {
   consoleCode: 'Type Ahadu — Enter runs it',
   consoleAnswer: 'Type your answer — Enter sends it',
   statusWaiting: 'Waiting for your answer',
+  resizePanel: 'Resize the output panel',
   findLabel: 'Search the reference',
   contact: 'Contact',
   contactTitle: 'Send a message',

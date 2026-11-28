@@ -52,6 +52,7 @@ const MAX_STEPS = 5_000_000;
 
 const STORAGE_SOURCE = 'ahadu.playground.source';
 const STORAGE_DEBUG = 'ahadu.playground.debug';
+const STORAGE_PANEL = 'ahadu.playground.panel';
 /*
  * The theme and the language are the site's, not the playground's: arriving
  * here from a lesson should not change either. The site's pages write the
@@ -94,6 +95,7 @@ const editorStatus = need<HTMLElement>('editor-status');
 const tip = need<HTMLElement>('tip');
 const brand = need<HTMLAnchorElement>('brand');
 const consoleLog = need<HTMLPreElement>('console-log');
+const splitter = need<HTMLElement>('splitter');
 const consoleInput = need<HTMLTextAreaElement>('console-input');
 const runButton = need<HTMLButtonElement>('run');
 const stopButton = need<HTMLButtonElement>('stop');
@@ -784,6 +786,86 @@ consoleInput.addEventListener('keydown', (event) => {
     fitConsole();
   }
 });
+
+// ---- the splitter: the output panel is as tall as the reader wants ---------
+
+const layout = splitter.parentElement as HTMLElement;
+/** Neither side is squeezed below a few lines. */
+const PANEL_MIN = 90;
+const EDITOR_MIN = 120;
+
+/** Sets the panels' height in pixels, within limits, and remembers it. */
+function setPanelHeight(px: number, save = true): void {
+  const total = layout.getBoundingClientRect().height - splitter.offsetHeight;
+  const height = Math.round(Math.max(PANEL_MIN, Math.min(total - EDITOR_MIN, px)));
+  layout.style.setProperty('--panel-h', `${height}px`);
+  layout.classList.add('sized');
+  splitter.setAttribute('aria-valuenow', String(Math.round((height / total) * 100)));
+  if (save) remember(STORAGE_PANEL, String(height));
+}
+
+/** Back to the layout's own proportions. */
+function resetPanelHeight(): void {
+  layout.classList.remove('sized');
+  layout.style.removeProperty('--panel-h');
+  splitter.removeAttribute('aria-valuenow');
+  try {
+    localStorage.removeItem(STORAGE_PANEL);
+  } catch {
+    // Nothing to forget.
+  }
+}
+
+splitter.setAttribute('aria-valuemin', '0');
+splitter.setAttribute('aria-valuemax', '100');
+
+splitter.addEventListener('pointerdown', (event) => {
+  event.preventDefault();
+  splitter.setPointerCapture(event.pointerId);
+  splitter.classList.add('dragging');
+  const bottom = layout.getBoundingClientRect().bottom;
+  const move = (e: PointerEvent): void => {
+    setPanelHeight(bottom - e.clientY - splitter.offsetHeight / 2);
+  };
+  const end = (): void => {
+    splitter.classList.remove('dragging');
+    splitter.removeEventListener('pointermove', move);
+    splitter.removeEventListener('pointerup', end);
+    splitter.removeEventListener('pointercancel', end);
+  };
+  splitter.addEventListener('pointermove', move);
+  splitter.addEventListener('pointerup', end);
+  splitter.addEventListener('pointercancel', end);
+});
+
+splitter.addEventListener('dblclick', resetPanelHeight);
+
+// A height chosen in a tall window must not squeeze the editor away in a
+// shorter one: re-apply it, within the new limits.
+window.addEventListener('resize', () => {
+  if (!layout.classList.contains('sized')) return;
+  const saved = Number.parseFloat(layout.style.getPropertyValue('--panel-h'));
+  if (Number.isFinite(saved)) setPanelHeight(saved, false);
+});
+
+// The keyboard can do what the pointer does (WAI-ARIA window splitter).
+splitter.addEventListener('keydown', (event) => {
+  const current = document.getElementById('panel-output')?.parentElement?.parentElement;
+  const now = current instanceof HTMLElement ? current.getBoundingClientRect().height : 0;
+  const step = event.shiftKey ? 96 : 24;
+  if (event.key === 'ArrowUp') setPanelHeight(now + step);
+  else if (event.key === 'ArrowDown') setPanelHeight(now - step);
+  else if (event.key === 'Home') setPanelHeight(Number.POSITIVE_INFINITY);
+  else if (event.key === 'End') setPanelHeight(0);
+  else if (event.key === 'Escape') resetPanelHeight();
+  else return;
+  event.preventDefault();
+});
+
+{
+  const saved = Number(recall(STORAGE_PANEL));
+  if (Number.isFinite(saved) && saved > 0) setPanelHeight(saved, false);
+}
 
 // The same suggestions as the editor, for Ahadu typed into the console.
 attachCompletion(consoleInput, { language: () => language });

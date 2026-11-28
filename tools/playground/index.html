@@ -119,6 +119,20 @@
         <div id="editor-status" class="editor-status"></div>
       </section>
 
+      <!--
+        Drag to give the editor or the console more room; arrows do the same
+        from the keyboard, and a double-click puts it back (main.ts).
+      -->
+      <div
+        id="splitter"
+        class="splitter"
+        role="separator"
+        aria-orientation="horizontal"
+        aria-controls="panel-output"
+        tabindex="0"
+        data-i18n-label="resizePanel"
+      ></div>
+
       <section class="bottom">
         <div class="tabs" role="tablist">
           <!--

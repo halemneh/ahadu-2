@@ -156,8 +156,48 @@ button:focus-visible {
 .layout {
   flex: 1;
   display: grid;
-  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: minmax(0, 3fr) auto minmax(0, 2fr);
   min-height: 0;
+}
+
+/* Once the reader has dragged the splitter, the panels keep that height. */
+.layout.sized {
+  grid-template-rows: minmax(0, 1fr) auto var(--panel-h);
+}
+
+/*
+ * The handle between the editor and the panels. A band of the page's own
+ * shade with a grip in the middle rather than a line — this page has no
+ * lines — tall enough to catch with a finger, and lit when it has focus.
+ */
+.splitter {
+  position: relative;
+  height: 0.6rem;
+  background: var(--bg);
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.6rem;
+  height: 0.22rem;
+  border-radius: 999px;
+  background: var(--layer-hover);
+  transform: translate(-50%, -50%);
+}
+
+.splitter:hover::after,
+.splitter.dragging::after {
+  background: var(--muted);
+}
+
+.splitter:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
 
 .top,
@@ -529,7 +569,7 @@ button:focus-visible {
 @media (max-height: 640px) {
   /* Short windows give the panels less, since the editor is the point. */
   .layout {
-    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 2fr) auto minmax(0, 1fr);
   }
 }
 
@@ -700,7 +740,7 @@ button:focus-visible {
    * of the page, and on a phone there is not enough of either to share.
    */
   .layout {
-    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 2fr) auto minmax(0, 1fr);
   }
 
   .tabs {

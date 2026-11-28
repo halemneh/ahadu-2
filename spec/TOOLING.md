@@ -165,7 +165,11 @@ brackets.
 └─────────────────────────────────────────────────────────┘
 ```
 
-The editor takes the **full width** and the panels sit **under** it. Ge'ez runs
+The editor takes the **full width** and the panels sit **under** it. A
+**splitter** between them sets how tall the panels are: drag it, or focus it
+and use ↑/↓ (Shift for bigger steps, Home and End for the limits, Escape to
+reset); a double-click resets it. The height is remembered in that browser,
+and neither side can be squeezed below a few lines. Ge'ez runs
 wide and a condition-first conditional is a long line by design, so splitting
 the width in two cost the editor the dimension it needed most. The panels lose
 less by being short than the editor lost by being narrow: tokens, tree rows and
