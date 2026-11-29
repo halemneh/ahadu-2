@@ -58,7 +58,7 @@
     "play:build": "vite build --config tools/playground/vite.config.ts",
     "shot": "node tools/playground/shot.mjs",
     "site": "vite --config tools/site/vite.config.ts",
-    "site:build": "vite build --config tools/site/vite.config.ts && vite build --config tools/playground/vite.config.ts --outDir ../site/dist/playground --emptyOutDir --base /playground/",
+    "site:build": "vite build --config tools/site/vite.config.ts && vite build --config tools/playground/vite.config.ts --outDir ../site/dist/playground --emptyOutDir --base /playground/ && node tools/site/offline/build.mjs",
     "site:shot": "node tools/site/shot.mjs",
     "site:smoke": "node tools/site/smoke.mjs",
     "site:audit": "node tools/site/audit.mjs",

@@ -12,6 +12,9 @@ export default tseslint.config(
       '**/.generated/',
       '**/.playground/',
       '**/shots/',
+      // Claude Code keeps parallel sessions' git worktrees here: whole copies of
+      // the repository, each linted from its own checkout.
+      '.claude/',
     ],
   },
   ...tseslint.configs.recommendedTypeChecked,
@@ -38,6 +41,21 @@ export default tseslint.config(
     // not a module this project has types for, and acquiring them would mean
     // a dependency for a file tsc never compiles.
     files: ['tools/contact-worker/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      parserOptions: { project: false, projectService: false },
+    },
+    rules: {
+      ...tseslint.configs.disableTypeChecked.rules,
+      '@typescript-eslint/explicit-function-return-type': 'off',
+    },
+  },
+  {
+    // The site's service worker: plain JavaScript the browser loads on its
+    // own (it cannot import the project's modules), copied into the build by
+    // tools/site/offline/build.mjs. Outside the TypeScript project, like the
+    // contact Worker.
+    files: ['tools/site/offline/**/*.js'],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { project: false, projectService: false },

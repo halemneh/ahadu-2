@@ -16,6 +16,9 @@
 import { attachCompletion } from '../shared/completion.js';
 import { setUpContact } from '../shared/contact-dialog.js';
 import { setUpSearch } from '../shared/search.js';
+import { setUpOffline } from '../shared/offline.js';
+// The built worker's URL, so the same file can be run and kept for offline.
+import WORKER_URL from './worker.ts?worker&url';
 import { tokenize } from '../../src/lexer/index.js';
 import { highlight } from './highlight.js';
 import type { Region } from './highlight.js';
@@ -226,6 +229,13 @@ function applyLanguage(): void {
   // The dialog reads its own messages off `data-` attributes, which the site
   // writes at build time from the page's language. This page has one URL and
   // learns its language at runtime, so it writes them here instead.
+  const offline = document.getElementById('offline-save');
+  if (offline !== null) {
+    offline.dataset.saving = s.offlineSaving;
+    offline.dataset.saved = s.offlineSaved;
+    offline.dataset.failed = s.offlineFailed;
+  }
+
   const modal = document.getElementById('contact');
   if (modal !== null) {
     modal.dataset.sending = s.contactSending;
@@ -661,7 +671,7 @@ function send(fromRun: boolean): void {
   if (fromRun) consoleLog.innerHTML = `<span class="empty">${s.emptyRunning}</span>`;
   setRunning(true);
 
-  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  worker = new Worker(WORKER_URL, { type: 'module' });
 
   worker.onmessage = (event: MessageEvent<SessionReply>): void => {
     const reply = event.data;
@@ -1081,5 +1091,9 @@ setUpMenu();
 // And the footer's contact button, which is inert until this runs.
 setUpContact();
 setUpSearch();
+// Offline (SITE.md §6.2). The worker script is fetched only when a program
+// first runs, so it is kept up front: without it the playground would open
+// offline and then fail to run anything.
+setUpOffline({ keep: [WORKER_URL] });
 consoleLog.innerHTML = `<span class="empty">${s.emptyPressRun}</span>`;
 setWaiting(undefined);
