@@ -45,31 +45,35 @@ function makeTerminal(name: string): FakeTerminal {
 const fakeVscode = {
   Uri: class {},
   workspace: {
-    getConfiguration: () => ({ get: () => state.cliPath }),
-    openTextDocument: () => Promise.resolve(state.editor?.document),
+    getConfiguration: (): { get: () => string } => ({ get: (): string => state.cliPath }),
+    openTextDocument: (): Promise<Record<string, unknown> | undefined> =>
+      Promise.resolve(state.editor?.document),
   },
   window: {
-    get activeTextEditor() {
+    get activeTextEditor(): typeof state.editor {
       return state.editor;
     },
-    get terminals() {
+    get terminals(): FakeTerminal[] {
       return state.terminals;
     },
-    createTerminal: ({ name }: { name: string }) => makeTerminal(name),
-    showErrorMessage: (message: string) => {
+    createTerminal: ({ name }: { name: string }): FakeTerminal => makeTerminal(name),
+    showErrorMessage: (message: string): Promise<undefined> => {
       state.errors.push(message);
       return Promise.resolve(undefined);
     },
-    showWarningMessage: (message: string) => {
+    showWarningMessage: (message: string): Promise<undefined> => {
       state.warnings.push(message);
       return Promise.resolve(undefined);
     },
   },
-  env: { clipboard: { writeText: () => Promise.resolve() } },
+  env: { clipboard: { writeText: (): Promise<void> => Promise.resolve() } },
   commands: {
-    registerCommand: (id: string, handler: (...args: unknown[]) => Promise<void>) => {
+    registerCommand: (
+      id: string,
+      handler: (...args: unknown[]) => Promise<void>,
+    ): { dispose: () => void } => {
       state.commands.set(id, handler);
-      return { dispose() {} };
+      return { dispose(): void {} };
     },
   },
 };

@@ -13,7 +13,6 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-// @ts-expect-error — a plain build script, run by node, with no declarations.
 import { finish, urlOf } from '../../../tools/site/offline/build.mjs';
 import { footerActions } from '../../../tools/site/build/contact.js';
 import { strings } from '../../../tools/site/build/strings.js';
@@ -101,7 +100,7 @@ describe('the offline build', () => {
 describe('the footer’s button', () => {
   it('is there, hidden until a service worker can run, with its messages', () => {
     const s = strings('en');
-    const html = footerActions({ strings: s, path: '/en/' } as Parameters<typeof footerActions>[0]);
+    const html = footerActions({ strings: s, url: '/en/' });
     expect(html).toMatch(/<button class="foot-act" type="button" id="offline-save" hidden/);
     expect(html).toContain(`data-saved="${s.offlineSaved}"`);
     expect(html).toContain(`data-saving="${s.offlineSaving}"`);
