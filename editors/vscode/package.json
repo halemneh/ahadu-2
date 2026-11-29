@@ -3,7 +3,7 @@
   "displayName": "Ahadu (አሃዱ)",
   "description": "Run, colour and edit Ahadu, the Amharic programming language — with the interpreter built in, so nothing else needs installing.",
   "version": "0.2.0",
-  "publisher": "halemneh",
+  "publisher": "ahadu",
   "license": "MIT",
   "icon": "images/icon.png",
   "homepage": "https://ahaducode.com",

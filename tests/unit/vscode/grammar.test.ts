@@ -42,6 +42,13 @@ function matchesWhole(pattern: string, text: string): boolean {
   return found !== null && found.index === 0 && found[0] === text;
 }
 
+describe('the extension’s identity', () => {
+  it('names the Marketplace publisher that exists — its ID cannot be changed', () => {
+    const pkg = committed('package.json') as { publisher: string; name: string };
+    expect(`${pkg.publisher}.${pkg.name}`).toBe('ahadu.ahadu');
+  });
+});
+
 describe('the committed files', () => {
   it('are exactly what the generator makes — run `npm run vscode:grammar` if not', () => {
     expect(committed('syntaxes/ahadu.tmLanguage.json')).toEqual(buildGrammar());
