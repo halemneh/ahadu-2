@@ -55,8 +55,9 @@ Kefa on macOS, or the free Noto Sans Ethiopic). On Windows, use Windows
 Terminal rather than the old console window, which cannot draw Ge'ez.
 
 **In VS Code:** the extension in [`editors/vscode/`](editors/vscode/) colours
-Ahadu, indents after `፦`, and runs the open file with ▶ or Ctrl/Cmd+Enter
-(it uses the `ahadu` command above).
+Ahadu, indents after `፦`, and runs the open file with ▶ or Ctrl/Cmd+Enter.
+The interpreter is built in, so it needs nothing else installed — not even
+Node.js.
 
 **From JavaScript:** the package is an ES module with types.
 

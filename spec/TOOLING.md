@@ -526,10 +526,19 @@ that triggers it, and every example in `examples/` must appear as a case.
 ## 4. Editor support
 
 `editors/vscode/` is a VS Code extension: colouring, editing support, and
-commands to run programs. It needs no build step and has no dependencies —
-the folder is the extension — and it does not import the interpreter: it
-runs programs with the `ahadu` command (§1), so what it runs is exactly what
-the CLI does.
+commands to run programs. It has no dependencies and no build step of its
+own, and **it needs nothing else installed**: the CLI (§1) is bundled in it,
+and runs on VS Code's own executable.
+
+- **The bundled runtime.** `npm run vscode:package` copies the compiled
+  interpreter and CLI into `editors/vscode/runtime/` (taking the file list
+  from `src/`, so nothing stale from `dist/` is shipped). The extension runs
+  `runtime/cli/main.js` with `process.execPath` — VS Code's own Electron —
+  and `ELECTRON_RUN_AS_NODE=1`, which is how VS Code starts its own language
+  servers. So a learner needs no Node.js and no npm: install the extension,
+  press ▶. The program is the terminal's process, so `አንብብ` is answered in
+  it, and its path is an argument, never shell text to misquote. What runs
+  is exactly the CLI, from the commit the extension was packaged from.
 
 - **Colouring** is a TextMate grammar, which is a second set of patterns
   beside the lexer — the thing §2.1.2 avoids in the playground. An editor
@@ -552,11 +561,11 @@ the CLI does.
   `ከሆነ` (also generated from `KEYWORDS`), and a word pattern that selects a
   whole Ge'ez name.
 - **Ahadu: Run File** (▶ in the editor title, Ctrl/Cmd+Enter as in the
-  playground) saves the file and runs it with `ahadu` in a terminal, where a
-  program that reads with `አንብብ` can be answered. **Ahadu: Open REPL** starts
-  the REPL. If the command is missing, the extension says how to install it
-  rather than leaving a terminal to say "command not found"; `ahadu.cliPath`
-  overrides it.
+  playground) saves the file and runs it in a terminal, replacing the last
+  run's. **Ahadu: Open REPL** starts the REPL. Setting `ahadu.cliPath` runs a
+  separately installed `ahadu` through a shell instead; if that command is
+  missing, the extension says so rather than leaving a terminal to say
+  "command not found".
 
 A language server — the lexer's and parser's diagnostics as you type, and the
 playground's suggestions (§2.2.1) in any editor — is the next step, and would

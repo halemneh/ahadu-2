@@ -1,1 +1,3 @@
 *.vsix
+# Copied from dist/ by npm run vscode:runtime when packaging.
+runtime/

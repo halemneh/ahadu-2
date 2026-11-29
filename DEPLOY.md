@@ -330,6 +330,10 @@ To build the `.vsix` that would be published:
 npm run vscode:package
 ```
 
+This builds the interpreter and copies it into the extension
+(`editors/vscode/runtime/`, not committed), so each `.vsix` carries the
+interpreter from the commit it was packaged on. Package from `main`.
+
 A `.vsix` can be installed by hand (Extensions → ⋯ → *Install from VSIX…*),
 which is a way to try it before publishing.
 

@@ -1,8 +1,8 @@
 {
   "name": "ahadu",
   "displayName": "Ahadu (አሃዱ)",
-  "description": "Syntax colouring, editing support and a Run command for Ahadu, the Amharic programming language.",
-  "version": "0.1.0",
+  "description": "Run, colour and edit Ahadu, the Amharic programming language — with the interpreter built in, so nothing else needs installing.",
+  "version": "0.2.0",
   "publisher": "halemneh",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -96,8 +96,8 @@
       "properties": {
         "ahadu.cliPath": {
           "type": "string",
-          "default": "ahadu",
-          "markdownDescription": "The `ahadu` command to run programs with. Install it with `npm install -g @halemneh/ahadu`; set a full path here if it is not on your `PATH`."
+          "default": "",
+          "markdownDescription": "Leave empty to use the Ahadu built into this extension — nothing to install. Set it to an `ahadu` command (from `npm install -g @halemneh/ahadu`) to run that one instead."
         }
       }
     }
