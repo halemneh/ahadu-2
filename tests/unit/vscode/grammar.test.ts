@@ -45,7 +45,7 @@ function matchesWhole(pattern: string, text: string): boolean {
 describe('the extension’s identity', () => {
   it('names the Marketplace publisher that exists — its ID cannot be changed', () => {
     const pkg = committed('package.json') as { publisher: string; name: string };
-    expect(`${pkg.publisher}.${pkg.name}`).toBe('ahadu.ahadu');
+    expect(`${pkg.publisher}.${pkg.name}`).toBe('ahadu.ahaducode');
   });
 });
 

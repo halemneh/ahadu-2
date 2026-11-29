@@ -1,4 +1,4 @@
-# Ahadu for VS Code — አሃዱ
+# AhaduCode — Ahadu (አሃዱ) for VS Code
 
 Support for [Ahadu](https://ahaducode.com), a programming language written in
 Amharic, in Visual Studio Code.
