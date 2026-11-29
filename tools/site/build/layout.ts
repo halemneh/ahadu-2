@@ -13,6 +13,7 @@
  */
 
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { escapeHtml } from '../../playground/view.js';
 import { contentSecurityPolicy } from '../../shared/csp.js';
 import { PLAYGROUND_URL, STORAGE, sectionUrl } from '../../shared/nav.js';
@@ -22,6 +23,18 @@ import type { Alternates } from './discovery.js';
 import { otherLanguage } from './strings.js';
 import type { Strings } from './strings.js';
 import type { Section } from './content.js';
+
+/**
+ * The logo's mark, ፩, inline beside the name in the header — inline, so it
+ * costs no request (SITE.md §6.1). Read from `tools/brand/mark.svg`, the
+ * one source for it.
+ */
+export const BRAND_MARK = ((): string => {
+  const svg = readFileSync(new URL('../../brand/mark.svg', import.meta.url), 'utf8');
+  const d = /\sd="([^"]+)"/.exec(svg)?.[1];
+  if (d === undefined) throw new Error('tools/brand/mark.svg has no path');
+  return `<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+})();
 
 /** A CSP hash source for an inline script's exact text. */
 export function scriptHash(text: string): string {
@@ -153,6 +166,7 @@ export function page(view: PageView): string {
     ${headLinks(view.alternates)}
     <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy([scriptHash(boot)])}" />
     <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -170,6 +184,7 @@ export function page(view: PageView): string {
 
     <header class="sitebar">
       <a class="brand" href="${home}">
+        ${BRAND_MARK}
         <strong>አሃዱ</strong>
       </a>
 

@@ -285,7 +285,8 @@ at it.
 ## Acknowledgements
 
 Ge'ez rendering uses [Noto Serif Ethiopic](https://fonts.google.com/noto/specimen/Noto+Serif+Ethiopic)
-(SIL Open Font License).
+(SIL Open Font License), and the logo — the Ge'ez numeral one, ፩ — is drawn from its Bold weight
+([`tools/brand/`](tools/brand/README.md)).
 
 ## Licence
 
