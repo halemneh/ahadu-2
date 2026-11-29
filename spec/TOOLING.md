@@ -522,3 +522,43 @@ localize a failure, not to define the language.
 
 Every error code in LANGUAGE.md §9.2 must have at least one conformance case
 that triggers it, and every example in `examples/` must appear as a case.
+
+## 4. Editor support
+
+`editors/vscode/` is a VS Code extension: colouring, editing support, and
+commands to run programs. It needs no build step and has no dependencies —
+the folder is the extension — and it does not import the interpreter: it
+runs programs with the `ahadu` command (§1), so what it runs is exactly what
+the CLI does.
+
+- **Colouring** is a TextMate grammar, which is a second set of patterns
+  beside the lexer — the thing §2.1.2 avoids in the playground. An editor
+  cannot run the lexer for its colours, so the grammar is **generated** from
+  it instead: `tools/vscode/grammar.ts` builds every keyword alternation from
+  `KEYWORDS` and every built-in from the reference's entries, and
+  `npm run vscode:grammar` writes it. A test fails if the committed grammar
+  is not what the generator makes, so a keyword added to the lexer cannot be
+  missing from the editor. The grammar draws the same distinctions as the
+  playground: keywords by kind, `፦` as a keyword, `።` and `፣`, strings and
+  comments (a `#` inside a string is not one), ASCII and Ge'ez numbers,
+  definitions, built-ins, and reserved words marked as invalid.
+  Brackets are regions, as the lexer counts them (LANGUAGE.md §3.5), so
+  `ዝ[1:-1]` is a slice and a minus, not a block. Whole words are matched with
+  an explicit class of Ahadu's word characters rather than `\b`, whose idea of
+  a word does not include Ge'ez in every regex engine. A second test runs the
+  grammar through VS Code's own tokenizer (`vscode-textmate` with Oniguruma).
+- **Editing:** `#` comments, bracket matching and closing, indentation after a
+  line ending in `፦` or `:-`, `ግን` and `አለበለዚያ` stepping back to their
+  `ከሆነ` (also generated from `KEYWORDS`), and a word pattern that selects a
+  whole Ge'ez name.
+- **Ahadu: Run File** (▶ in the editor title, Ctrl/Cmd+Enter as in the
+  playground) saves the file and runs it with `ahadu` in a terminal, where a
+  program that reads with `አንብብ` can be answered. **Ahadu: Open REPL** starts
+  the REPL. If the command is missing, the extension says how to install it
+  rather than leaving a terminal to say "command not found"; `ahadu.cliPath`
+  overrides it.
+
+A language server — the lexer's and parser's diagnostics as you type, and the
+playground's suggestions (§2.2.1) in any editor — is the next step, and would
+replace the grammar's keyword patterns with the lexer's own tokens through
+semantic highlighting.

@@ -1,0 +1,105 @@
+{
+  "name": "ahadu",
+  "displayName": "Ahadu (አሃዱ)",
+  "description": "Syntax colouring, editing support and a Run command for Ahadu, the Amharic programming language.",
+  "version": "0.1.0",
+  "publisher": "halemneh",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "homepage": "https://ahaducode.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/halemneh/ahadu-2.git",
+    "directory": "editors/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/halemneh/ahadu-2/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "ahadu",
+    "amharic",
+    "ethiopic",
+    "geez",
+    "education"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ahadu",
+        "aliases": [
+          "Ahadu",
+          "አሃዱ"
+        ],
+        "extensions": [
+          ".ahadu"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/file-icon.png",
+          "dark": "./images/file-icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ahadu",
+        "scopeName": "source.ahadu",
+        "path": "./syntaxes/ahadu.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ahadu.runFile",
+        "title": "Run File",
+        "category": "Ahadu",
+        "icon": "$(play)"
+      },
+      {
+        "command": "ahadu.openRepl",
+        "title": "Open REPL",
+        "category": "Ahadu"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "ahadu.runFile",
+          "when": "editorLangId == ahadu",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ahadu.runFile",
+          "when": "editorLangId == ahadu"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "ahadu.runFile",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && editorLangId == ahadu"
+      }
+    ],
+    "configuration": {
+      "title": "Ahadu",
+      "properties": {
+        "ahadu.cliPath": {
+          "type": "string",
+          "default": "ahadu",
+          "markdownDescription": "The `ahadu` command to run programs with. Install it with `npm install -g @halemneh/ahadu`; set a full path here if it is not on your `PATH`."
+        }
+      }
+    }
+  }
+}

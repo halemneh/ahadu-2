@@ -51,6 +51,23 @@ export default tseslint.config(
     },
   },
   {
+    // The VS Code extension's runtime: CommonJS, as VS Code loads it, with no
+    // build step and no dependencies, so the extension is exactly the files
+    // in editors/vscode/. Outside the TypeScript project.
+    files: ['editors/vscode/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      sourceType: 'commonjs',
+      parserOptions: { project: false, projectService: false },
+    },
+    rules: {
+      ...tseslint.configs.disableTypeChecked.rules,
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+    },
+  },
+  {
     // The site's service worker: plain JavaScript the browser loads on its
     // own (it cannot import the project's modules), copied into the build by
     // tools/site/offline/build.mjs. Outside the TypeScript project, like the
