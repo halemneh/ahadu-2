@@ -22,7 +22,11 @@ const site = join(repo, 'tools', 'site', 'public', 'icons');
 const vscode = join(repo, 'editors', 'vscode', 'images');
 mkdirSync(site, { recursive: true });
 
-const svg = (name) => readFileSync(join(here, name), 'utf8');
+const svg = (name) =>
+  name === 'mark-orange.svg'
+    ? // The mark alone, transparent around it, in the logo's orange.
+      readFileSync(join(here, 'mark.svg'), 'utf8').replace('currentColor', '#f06449')
+    : readFileSync(join(here, name), 'utf8');
 
 /** [svg source, output file, size]. Launchers that crop get the full-bleed one. */
 const renders = [
@@ -34,6 +38,10 @@ const renders = [
   ['logo-maskable.svg', join(site, 'apple-touch-icon.png'), 180],
   ['logo.svg', join(vscode, 'icon.png'), 256],
   ['logo.svg', join(vscode, 'file-icon.png'), 64],
+  // Standalone images of the logo, for anywhere outside the site: slides, a
+  // README, social media. Large enough to scale down cleanly.
+  ['logo.svg', join(here, 'logo.png'), 1024],
+  ['mark-orange.svg', join(here, 'mark.png'), 1024],
 ];
 
 const browser = await chromium.launch({ channel: 'chrome' });

@@ -9,9 +9,11 @@ thing, in the script the language is written in.
 | `logo.svg` | the logo: ፩ on a rounded dark tile |
 | `logo-maskable.svg` | full bleed, for app launchers that crop to their own shape |
 | `mark.svg` | ፩ alone in `currentColor`, beside the name in the site's header |
+| `logo.png` | the logo as an image, 1024 × 1024 — for slides, documents, social media |
+| `mark.png` | ፩ alone in the logo's orange on a transparent ground, 1024 × 1024 |
 
-These SVGs are the source. Every PNG — the favicon, the app icons in
-`tools/site/public/icons/`, the VS Code extension's icons in
+The SVGs are the source. Every PNG — the two images above, the favicon, the
+app icons in `tools/site/public/icons/`, the VS Code extension's icons in
 `editors/vscode/images/` — is rendered from them:
 
 ```sh
