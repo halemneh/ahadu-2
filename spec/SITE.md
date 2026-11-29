@@ -277,3 +277,36 @@ Two constraints follow, and they are requirements, not preferences:
   page says so in the reader's language, keeps what they typed, and offers the
   GitHub link instead. A site is allowed to be unable to receive a message; it
   is not allowed to lose one.
+
+### 6.2 Working offline
+
+The site works with no connection, because the people it is for often have
+none, or a slow and expensive one. A service worker (`tools/site/offline/`)
+does it, inside §6.1's rules:
+
+- **What the reader opens is kept.** Every page and file of the site's own
+  that a reader's browser fetches is saved as it arrives, so a lesson read
+  once can be read again offline, and the playground opened once runs
+  programs offline. Pages are fetched from the network first, so a reader
+  with a connection always gets the current page; if the network fails, or a
+  saved copy exists and the network has not answered within a few seconds,
+  the saved copy is shown.
+- **Nothing else is downloaded unless the reader asks.** "Save for offline
+  use", in every page's footer, fetches the rest of the site — the files
+  listed in `offline-files.json`, which the build writes — and reports its
+  progress. It is the one time the site downloads more than the page being
+  read, and it is a button, not a default: a reader on a metered connection
+  is not charged for pages they never asked for. The only file fetched
+  unasked is a small bilingual `offline.html`, kept so that a page never
+  saved has something to show; and the playground's worker script, without
+  which the playground would open offline and then run nothing.
+- **Nothing leaves the site.** The worker handles only requests to the
+  site's own origin; the contact endpoint is never touched.
+- The button appears only where a service worker can run, so nobody is
+  offered a promise their browser cannot keep. Nothing is registered under
+  the dev server.
+
+A manifest and icons (the letter አ) let the site be installed as an app,
+from the browser's own menu; it then opens like one, and still works
+offline. The npm package (`@halemneh/ahadu`) is the other way to use Ahadu
+without a connection.

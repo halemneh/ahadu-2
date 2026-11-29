@@ -21,7 +21,10 @@ with the page, and what you write never leaves it.
 
 Your browser keeps four things locally so the site behaves sensibly next
 time: your theme, your language, the code last in the playground, and the
-answers you last typed into its input box.
+answers you last typed into its input box. It also keeps a copy of the
+pages you open, so they work without a connection — and of the whole site,
+if you press **Save for offline use**. These copies are the site's own
+files; nothing about you is in them.
 Clearing your site data removes them.
 
 ## Writing to us

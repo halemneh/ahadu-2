@@ -156,6 +156,10 @@ export function footerActions(target: ReportTarget): string {
         <button class="foot-act" type="button" id="contact-open" hidden>${escapeHtml(
           s.contact,
         )}</button>
+        <button class="foot-act" type="button" id="offline-save" hidden
+          data-saving="${escapeHtml(s.offlineSaving)}"
+          data-saved="${escapeHtml(s.offlineSaved)}"
+          data-failed="${escapeHtml(s.offlineFailed)}">${escapeHtml(s.offlineSave)}</button>
         <a class="foot-act" href="${sectionUrl(s.code, 'privacy')}">${escapeHtml(s.privacyLink)}</a>
         <a class="foot-act" href="${ISSUE_REPO}">GitHub</a>
       </nav>`;

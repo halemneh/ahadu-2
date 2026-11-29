@@ -153,6 +153,10 @@ export function page(view: PageView): string {
     ${headLinks(view.alternates)}
     <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy([scriptHash(boot)])}" />
     <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#15161a" />
     <link rel="stylesheet" href="/theme/site.css" />
     <script>${boot}</script>
   </head>

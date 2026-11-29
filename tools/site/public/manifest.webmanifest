@@ -1,0 +1,16 @@
+{
+  "name": "አሃዱ — Ahadu",
+  "short_name": "አሃዱ",
+  "description": "በአማርኛ የሚጻፍ የፕሮግራም ቋንቋ — ትምህርቶች፣ ማጣቀሻ እና ሜዳ። An Amharic programming language: lessons, reference and playground.",
+  "lang": "am",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#15161a",
+  "theme_color": "#15161a",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

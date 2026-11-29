@@ -87,6 +87,12 @@ export interface Strings {
   readonly issuePrompt: string;
 
   readonly contact: string;
+  /** The footer button that saves the whole site for offline use (SITE.md §6.2). */
+  readonly offlineSave: string;
+  /** While saving; `{done}` and `{total}` are filled in. */
+  readonly offlineSaving: string;
+  readonly offlineSaved: string;
+  readonly offlineFailed: string;
   readonly contactTitle: string;
   readonly contactLead: string;
   readonly contactMessage: string;
@@ -161,6 +167,10 @@ const am: Strings = {
   issuePrompt: 'ምን ተሳሳተ? እባክዎ ከዚህ በታች ይጻፉ።',
 
   contact: 'አግኙን',
+  offlineSave: 'ከመስመር ውጭ እንዲሠራ አስቀምጥ',
+  offlineSaving: 'በማስቀመጥ ላይ… {done}/{total}',
+  offlineSaved: 'ከመስመር ውጭ ይሠራል ✓',
+  offlineFailed: 'ማስቀመጥ አልተቻለም — እንደገና ይሞክሩ',
   contactTitle: 'መልእክት ይላኩ',
   contactLead: 'ስለ ትምህርቶቹ ወይም ስለ ቋንቋው ማለት የሚፈልጉት ነገር ካለ ይጻፉ።',
   contactMessage: 'መልእክት',
@@ -236,6 +246,10 @@ const en: Strings = {
   issuePrompt: 'What is wrong? Please write below.',
 
   contact: 'Contact',
+  offlineSave: 'Save for offline use',
+  offlineSaving: 'Saving… {done}/{total}',
+  offlineSaved: 'Works offline ✓',
+  offlineFailed: 'Could not save — try again',
   contactTitle: 'Send a message',
   contactLead:
     'If there is something you want to say about the lessons or the language, write it here.',

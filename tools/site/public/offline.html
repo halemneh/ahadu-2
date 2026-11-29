@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  Shown by the service worker (tools/site/offline/sw.js) for a page that was
+  never saved, when there is no connection. Self-contained on purpose — its
+  styles are inline and it loads nothing — because it is what a reader sees
+  precisely when nothing else can be fetched. Both languages, since the
+  worker cannot know which the reader wanted.
+-->
+<html lang="am">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://contact.ahaducode.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>አሃዱ — ከመስመር ውጭ</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #15161a;
+        --ink: #ece9e6;
+        --muted: #a7a9af;
+        --accent: #f06449;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #ede6e3;
+          --ink: #1e1f22;
+          --muted: #4a4c51;
+          --accent: #b33d22;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+        font: 17px/1.7 system-ui, 'Noto Sans Ethiopic', 'Nyala', 'Kefa', sans-serif;
+      }
+      main {
+        max-width: 34rem;
+        padding: 2rem 1.4rem;
+      }
+      h1 {
+        margin: 0 0 0.6rem;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0 0 0.9rem;
+      }
+      .en {
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ከመስመር ውጭ ነዎት</h1>
+      <p>
+        ይህ ገጽ ገና አልተቀመጠም፤ ኢንተርኔት ሲኖር ይከፈታል። ያነበቧቸው ገጾች ግን
+        ያለ ኢንተርኔት ይሠራሉ፤ ሜዳውም እንዲሁ። ሙሉውን ገጽ ለማስቀመጥ ኢንተርኔት ሲኖር
+        በገጹ ግርጌ ያለውን "ከመስመር ውጭ እንዲሠራ አስቀምጥ" ይጫኑ።
+      </p>
+      <p><a href="/am/">ወደ መነሻ ገጽ</a> · <a href="/playground/">ሜዳ</a></p>
+      <p class="en" lang="en">
+        You are offline, and this page has not been saved yet. Pages you have
+        read still work without a connection, and so does the playground. To
+        keep the whole site, press "Save for offline use" at the foot of any
+        page the next time you are online.
+      </p>
+      <p class="en" lang="en"><a href="/en/">Home</a> · <a href="/playground/">Playground</a></p>
+    </main>
+  </body>
+</html>

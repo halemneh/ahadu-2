@@ -26,6 +26,7 @@ import { encodeProgram } from '../../shared/share.js';
 import { setUpMenu } from '../../shared/menu.js';
 import { setUpSearch } from '../../shared/search.js';
 import { setUpContact } from '../../shared/contact-dialog.js';
+import { setUpOffline } from '../../shared/offline.js';
 import { attachCompletion } from '../../shared/completion.js';
 
 /** Smaller than the playground's: a lesson's program should be quick. */
@@ -251,6 +252,7 @@ function setUpLanguageSwitch(): void {
 
 setUpTheme();
 setUpLanguageSwitch();
+setUpOffline();
 setUpMenu();
 setUpContact();
 setUpSearch();
