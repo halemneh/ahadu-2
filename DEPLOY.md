@@ -341,16 +341,18 @@ which is a way to try it before publishing.
 
 1. **The publisher** on the Visual Studio Marketplace is `ahadu` — the
    `publisher` in `editors/vscode/package.json`, which makes the extension's
-   ID `ahadu.ahadu`. It is managed at
-   <https://marketplace.visualstudio.com/manage>. A publisher's ID cannot be
-   changed once created, so the two must always match.
+   ID `ahadu.ahaducode` (its `name` is `ahaducode`, display name
+   "AhaduCode", because another extension already has the name Ahadu). It
+   is managed at <https://marketplace.visualstudio.com/manage>. A
+   publisher's ID cannot be changed once created, so the two must always
+   match.
 2. **Publish:** upload the `.vsix` on the publisher's page (*+ New extension
    → Visual Studio Code* the first time, *⋯ → Update* after that), or from
    `editors/vscode/` run `npx @vscode/vsce login ahadu` then
    `npx @vscode/vsce publish`, which needs an Azure DevOps token. Bump
    `version` (and `CHANGELOG.md`) for each release.
 3. **Open VSX** (used by VSCodium and other editors) takes the same `.vsix`:
-   `npx ovsx publish ahadu-<version>.vsix` with a token from
+   `npx ovsx publish ahaducode-<version>.vsix` with a token from
    <https://open-vsx.org>.
 
 If a keyword or built-in changes, run `npm run vscode:grammar` first — the
