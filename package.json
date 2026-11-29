@@ -74,7 +74,9 @@
     "format:check": "prettier --check \"{src,tests,tools}/**/*.ts\"",
     "check": "npm run lint && npm run format:check && npm run build && npm test",
     "prepack": "npm run clean && npm run build",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check",
+    "vscode:grammar": "vite-node tools/vscode/write-grammar.ts",
+    "vscode:package": "cd editors/vscode && npx --yes @vscode/vsce package --no-dependencies"
   },
   "keywords": [
     "amharic",
@@ -100,7 +102,9 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^7.1.5",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
   },
   "publishConfig": {
     "access": "public"

@@ -54,6 +54,10 @@ Linux all include, and a font with Ethiopic in it (Nyala or Ebrima on Windows,
 Kefa on macOS, or the free Noto Sans Ethiopic). On Windows, use Windows
 Terminal rather than the old console window, which cannot draw Ge'ez.
 
+**In VS Code:** the extension in [`editors/vscode/`](editors/vscode/) colours
+Ahadu, indents after `፦`, and runs the open file with ▶ or Ctrl/Cmd+Enter
+(it uses the `ahadu` command above).
+
 **From JavaScript:** the package is an ES module with types.
 
 ```js

@@ -318,3 +318,34 @@ npm pack --dry-run
 The first release can also be published from your own machine, if you would
 rather not set up the token first: `npm login`, then `npm publish` from a clean
 checkout of `main`. `prepublishOnly` runs `npm run check` first either way.
+
+## The VS Code extension
+
+`editors/vscode/` is published separately from the site and the npm
+package. Nothing deploys it automatically.
+
+To build the `.vsix` that would be published:
+
+```sh
+npm run vscode:package
+```
+
+A `.vsix` can be installed by hand (Extensions → ⋯ → *Install from VSIX…*),
+which is a way to try it before publishing.
+
+### Publishing
+
+1. **A publisher** on the Visual Studio Marketplace named `halemneh` — the
+   `publisher` in `editors/vscode/package.json`. Create it at
+   <https://marketplace.visualstudio.com/manage> (it needs a Microsoft
+   account).
+2. **Publish** from `editors/vscode/`: `npx @vscode/vsce login halemneh`, then
+   `npx @vscode/vsce publish`. Bump `version` (and `CHANGELOG.md`) for each
+   release.
+3. **Open VSX** (used by VSCodium and other editors) takes the same `.vsix`:
+   `npx ovsx publish ahadu-<version>.vsix` with a token from
+   <https://open-vsx.org>.
+
+If a keyword or built-in changes, run `npm run vscode:grammar` first — the
+tests fail until the grammar matches the lexer.
+
