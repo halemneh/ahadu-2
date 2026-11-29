@@ -13,17 +13,15 @@ Amharic, in Visual Studio Code.
   runs the file in a terminal, where a program that asks with `አንብብ` can be
   answered. **Ahadu: Open REPL** starts the interactive prompt.
 
-## Running programs
+## Nothing else to install
 
-Running needs the `ahadu` command, from npm, with [Node.js](https://nodejs.org)
-20 or later:
+The Ahadu interpreter is built into the extension, and it runs on VS Code's
+own engine — you do not need Node.js, npm, or anything else. Install the
+extension, open a `.ahadu` file, press ▶. Everything works offline.
 
-```sh
-npm install -g @halemneh/ahadu
-```
-
-After that, nothing needs a connection. If the command is somewhere other
-than your `PATH`, set **Ahadu: Cli Path** in Settings.
+If you have installed the `ahadu` command separately
+(`npm install -g @halemneh/ahadu`) and want the extension to use that one
+instead, set **Ahadu: Cli Path** in Settings to `ahadu`.
 
 ## Typing Ge'ez
 
