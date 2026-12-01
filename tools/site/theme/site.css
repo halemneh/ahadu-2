@@ -617,6 +617,50 @@ pre code {
   text-align: right;
 }
 
+/* ---- announcement banner (layout.ts) ---- */
+
+.announce {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  background: var(--surface-1);
+  font-size: 0.9rem;
+}
+
+.announce p {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+}
+
+.announce a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.announce-close {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.announce-close:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.announce-off .announce {
+  display: none;
+}
+
 /* ---- home ---- */
 
 .hero {
@@ -688,8 +732,6 @@ details.answer[open] summary {
 
 /* ---- footer ---- */
 
-
-
 /*
  * The footer's actions: report a problem, contact, the source.
  *
@@ -698,9 +740,6 @@ details.answer[open] summary {
  * a dialog; it is painted like its neighbours so that difference does not
  * announce itself.
  */
-
-
-
 
 /* The contact dialog's styles are in shared/chrome.css: the playground has it too. */
 
@@ -760,7 +799,6 @@ details.answer[open] summary {
   .steps {
     grid-template-columns: 1fr;
   }
-
 }
 
 /*
@@ -790,7 +828,6 @@ details.answer[open] summary {
   .snip-gutter {
     padding: 0.75rem 0 0.75rem 0.75rem;
   }
-
 }
 
 /* ---------------------------------------------------------------------------

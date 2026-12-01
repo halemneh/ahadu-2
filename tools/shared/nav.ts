@@ -43,4 +43,6 @@ export function sectionUrl(language: Language, section: Section): string {
 export const STORAGE = {
   theme: 'ahadu.theme',
   language: 'ahadu.language',
+  /** The id of the last announcement the reader dismissed (layout.ts). */
+  announce: 'ahadu.announce',
 } as const;

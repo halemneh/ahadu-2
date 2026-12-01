@@ -60,6 +60,34 @@ speak is learning two things at once. Ahadu removes the second one.
   </li>
 </ul>
 
+## Use Ahadu offline
+
+Ahadu does not need an internet connection. Choose the way that suits you:
+
+<ul class="cards">
+  <li>
+    <h3>The playground</h3>
+    <p>Press <strong>Save for offline use</strong> at the bottom of any page.
+    The <a href="/playground/">playground</a> and every lesson then work with
+    no connection. Your browser can also install the site as an app.</p>
+  </li>
+  <li>
+    <h3>VS Code</h3>
+    <p>Install the <a href="https://marketplace.visualstudio.com/items?itemName=ahadu.ahaducode">AhaduCode</a>
+    extension (search for “AhaduCode” under Extensions). It colours your
+    code and runs <code>.ahadu</code> files with ▶. The interpreter is built
+    in, so there is nothing else to install.</p>
+  </li>
+  <li>
+    <h3>The command line</h3>
+    <p>With Node.js 20 or newer, run
+    <code>npm install -g @halemneh/ahadu</code>. Then
+    <code>ahadu ፋይል.ahadu</code> runs a program and <code>ahadu</code> on
+    its own opens the REPL.
+    <a href="https://www.npmjs.com/package/@halemneh/ahadu">On npm</a></p>
+  </li>
+</ul>
+
 ## What does it look like?
 
 The condition comes first and the keyword follows — the way Amharic says it.

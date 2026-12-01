@@ -308,5 +308,16 @@ does it, inside §6.1's rules:
 
 A manifest and icons (the letter አ) let the site be installed as an app,
 from the browser's own menu; it then opens like one, and still works
-offline. The npm package (`@halemneh/ahadu`) is the other way to use Ahadu
-without a connection.
+offline. The npm package (`@halemneh/ahadu`) and the VS Code extension
+(`ahadu.ahaducode`, with the interpreter built in) are the other ways to use
+Ahadu without a connection; the home page lists all three.
+
+### 6.3 Announcements
+
+A banner above the header can announce something new, such as a release
+(`ANNOUNCEMENT` in `tools/site/build/layout.ts`). It is text and plain
+links, so it fetches nothing (§6.1). A reader can dismiss it: the
+announcement's id is stored in the browser, and the banner stays hidden on
+every page until a new announcement with a new id replaces it. The close
+button exists only with scripting on, since without it nothing could be
+remembered.

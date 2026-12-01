@@ -56,6 +56,34 @@ order: 0
   </li>
 </ul>
 
+## አሃዱን ያለ ኢንተርኔት ይጠቀሙ
+
+አሃዱ የኢንተርኔት ግንኙነት አያስፈልገውም። የሚመችዎን መንገድ ይምረጡ፦
+
+<ul class="cards">
+  <li>
+    <h3>ሜዳው</h3>
+    <p>በማንኛውም ገጽ ግርጌ ያለውን <strong>ከመስመር ውጭ እንዲሠራ አስቀምጥ</strong>
+    ይጫኑ። ከዚያ <a href="/playground/">ሜዳው</a> እና ትምህርቶቹ ሁሉ ያለ
+    ኢንተርኔት ይሠራሉ። አሳሽዎ ድረ ገጹን እንደ መተግበሪያም ሊጭነው ይችላል።</p>
+  </li>
+  <li>
+    <h3>VS Code</h3>
+    <p>የ<a href="https://marketplace.visualstudio.com/items?itemName=ahadu.ahaducode">AhaduCode</a>
+    ቅጥያን ይጫኑ (በ Extensions ውስጥ “AhaduCode” ብለው ይፈልጉ)። ኮድዎን
+    ያቀልማል፣ <code>.ahadu</code> ፋይሎችንም በ ▶ ያሂዳል። ተርጓሚው አብሮት
+    ስለሚመጣ ሌላ ምንም መጫን አያስፈልግም።</p>
+  </li>
+  <li>
+    <h3>የትእዛዝ መስመር</h3>
+    <p>Node.js 20 ወይም ከዚያ በላይ ካለዎት
+    <code>npm install -g @halemneh/ahadu</code> ያሂዱ። ከዚያ
+    <code>ahadu ፋይል.ahadu</code> ፕሮግራም ያሂዳል፤ <code>ahadu</code> ብቻውን
+    ደግሞ REPL ይከፍታል።
+    <a href="https://www.npmjs.com/package/@halemneh/ahadu">በ npm ላይ</a></p>
+  </li>
+</ul>
+
 ## ቋንቋው ምን ይመስላል?
 
 ሁኔታው ቀድሞ፣ ቃሉ ኋላ ይመጣል — አማርኛ እንደሚናገር።
