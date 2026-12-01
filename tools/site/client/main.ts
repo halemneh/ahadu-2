@@ -67,6 +67,27 @@ function setUpTheme(): void {
   });
 }
 
+/**
+ * The banner's close button. It is hidden in the HTML — without scripting
+ * there is nothing to remember the choice — and shown here.
+ */
+function setUpAnnouncement(): void {
+  const banner = document.getElementById('announce');
+  const close = document.getElementById('announce-close');
+  if (banner === null || !(close instanceof HTMLButtonElement)) return;
+  close.hidden = false;
+  close.addEventListener('click', () => {
+    document.documentElement.classList.add('announce-off');
+    try {
+      localStorage.setItem('ahadu.announce', banner.dataset.id ?? '');
+    } catch {
+      // Storage blocked: the banner is gone for this page only.
+    }
+    // The button is gone; leave focus at the start of the header, not lost.
+    document.querySelector<HTMLElement>('.sitebar .brand')?.focus();
+  });
+}
+
 /** Re-paints the backdrop under a snippet's textarea. */
 function repaint(snippet: HTMLElement, source: string, caret: number | null = null): void {
   const backdrop = snippet.querySelector('.snip-backdrop code');
@@ -251,6 +272,7 @@ function setUpLanguageSwitch(): void {
 }
 
 setUpTheme();
+setUpAnnouncement();
 setUpLanguageSwitch();
 setUpOffline();
 setUpMenu();

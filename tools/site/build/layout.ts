@@ -36,6 +36,32 @@ export const BRAND_MARK = ((): string => {
   return `<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 })();
 
+/**
+ * The banner above the header. `id` names this announcement: dismissing it
+ * stores the id, so the banner stays gone on every page — and a new
+ * announcement, with a new id, shows again. Empty `id` means no banner.
+ *
+ * Plain links, so it makes no request until one is followed (SITE.md §6.1).
+ */
+export const ANNOUNCEMENT: { readonly id: string; readonly npm: string; readonly vscode: string } =
+  {
+    id: '2026-12-npm-vscode',
+    npm: 'https://www.npmjs.com/package/@halemneh/ahadu',
+    vscode: 'https://marketplace.visualstudio.com/items?itemName=ahadu.ahaducode',
+  };
+
+function announcement(s: Strings): string {
+  if (ANNOUNCEMENT.id === '') return '';
+  return `<aside class="announce" id="announce" data-id="${ANNOUNCEMENT.id}" aria-label="${escapeHtml(s.announceLabel)}">
+      <p>${escapeHtml(s.announce)}
+        <a href="${ANNOUNCEMENT.npm}">${escapeHtml(s.announceNpm)}</a> ·
+        <a href="${ANNOUNCEMENT.vscode}">${escapeHtml(s.announceVscode)}</a></p>
+      <button type="button" class="announce-close" id="announce-close" aria-label="${escapeHtml(
+        s.announceDismiss,
+      )}" hidden><span aria-hidden="true">×</span></button>
+    </aside>`;
+}
+
 /** A CSP hash source for an inline script's exact text. */
 export function scriptHash(text: string): string {
   return `sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}`;
@@ -153,6 +179,9 @@ export function page(view: PageView): string {
         // This page's language is in its URL. Record it, so the playground —
         // which has one URL for both — opens in the language being read.
         localStorage.setItem('${STORAGE.language}', '${s.code}');
+        // A banner already dismissed is hidden before it is ever drawn.
+        if (localStorage.getItem('${STORAGE.announce}') === '${ANNOUNCEMENT.id}')
+          document.documentElement.className += ' announce-off';
       } catch (e) {}
     `;
 
@@ -181,6 +210,8 @@ export function page(view: PageView): string {
       about what the link does.
     -->
     <a class="skip" href="#main">${escapeHtml(s.skipToContent)}</a>
+
+    ${announcement(s)}
 
     <header class="sitebar">
       <a class="brand" href="${home}">

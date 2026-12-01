@@ -49,6 +49,13 @@ export interface Strings {
   readonly findLabel: string;
   readonly themeToggle: string;
 
+  /** The banner above the header (layout.ts `ANNOUNCEMENT`). */
+  readonly announce: string;
+  readonly announceNpm: string;
+  readonly announceVscode: string;
+  readonly announceLabel: string;
+  readonly announceDismiss: string;
+
   // Snippets
   readonly run: string;
   readonly running: string;
@@ -167,6 +174,11 @@ const am: Strings = {
   issuePrompt: 'ምን ተሳሳተ? እባክዎ ከዚህ በታች ይጻፉ።',
 
   contact: 'አግኙን',
+  announce: 'አሃዱ አሁን በ npm እና በ VS Code ይገኛል፦',
+  announceNpm: 'የ npm ጥቅሉ',
+  announceVscode: 'የ VS Code ቅጥያው',
+  announceLabel: 'ማስታወቂያ',
+  announceDismiss: 'ማስታወቂያውን ዝጋ',
   offlineSave: 'ከመስመር ውጭ እንዲሠራ አስቀምጥ',
   offlineSaving: 'በማስቀመጥ ላይ… {done}/{total}',
   offlineSaved: 'ከመስመር ውጭ ይሠራል ✓',
@@ -246,6 +258,11 @@ const en: Strings = {
   issuePrompt: 'What is wrong? Please write below.',
 
   contact: 'Contact',
+  announce: 'Ahadu is now on npm and in VS Code:',
+  announceNpm: 'the npm package',
+  announceVscode: 'the VS Code extension',
+  announceLabel: 'Announcement',
+  announceDismiss: 'Dismiss the announcement',
   offlineSave: 'Save for offline use',
   offlineSaving: 'Saving… {done}/{total}',
   offlineSaved: 'Works offline ✓',
