@@ -602,6 +602,18 @@ pre code {
   color: var(--bad);
 }
 
+/*
+ * The code at the start of the error links to its entry in the reference
+ * (SITE.md §5). It keeps the error's colour; the underline is what says it
+ * is a link. `inline-block` makes the target the height of the line it sits
+ * on — over 24px — rather than the height of the letters.
+ */
+.snip-err a {
+  display: inline-block;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 /* ---- prev / next ---- */
 
 .steps {
@@ -1244,4 +1256,56 @@ body:has(.fidel) .foot {
   .fn-io {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- the reference's errors ---- */
+
+/*
+ * A code in the tables links to its entry below. It keeps the cell's ink —
+ * the link colour on the code's tint over a striped row fell below AA in the
+ * light theme — and the underline says it is a link. `inline-block` makes
+ * the target the row's line height rather than the letters'.
+ */
+.doc table.ref td a {
+  display: inline-block;
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+/*
+ * One entry per code: its message, what it means, a program that raises it,
+ * and the fix. The programs are ordinary live snippets, so the entry adds
+ * only a heading and two sentences around them — and space above, which is
+ * what separates one entry from the next.
+ */
+.err {
+  margin: 2.4rem 0 0;
+}
+
+.err-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.err-head code {
+  font-family: var(--code);
+  font-weight: 700;
+}
+
+.doc .err-head code {
+  padding: 0;
+  background: none;
+}
+
+.err-msg {
+  font-weight: 400;
+}
+
+.doc .err-means,
+.doc .err-fix {
+  max-width: 44rem;
 }

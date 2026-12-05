@@ -107,6 +107,12 @@ would be a second, worse description of Ahadu, free to disagree with the
 first. A keyword type with no gloss fails the build rather than printing
 `func` at a beginner.
 
+**A new error code needs an entry** in `build/errors-explained.ts`: what it
+means and how to fix it, in both languages, a program that raises it and the
+program corrected (SITE.md §5). The build fails on a code without one, and
+`tests/unit/site/errors-explained.test.ts` runs every example to check it
+raises that code and no other.
+
 **Snippets run inline, not in a worker.** The playground uses one because a
 program there may be anything. Here the step budget turns a runaway loop into
 a proper `AH3018` error in milliseconds, which is a better lesson than a hung

@@ -297,7 +297,12 @@ function renderSnippet(snippet: Snippet, input: RenderInput): string {
           .map((line) => `<kbd>${escapeHtml(line)}</kbd>`)
           .join(' ')}</p>`
       : '',
-    `  <pre class="snip-out"${hasOutput ? '' : ' hidden'}>${snippetOutputHtml(shown, error)}</pre>`,
+    // The error's code links to its entry in the reference (SITE.md §5).
+    `  <pre class="snip-out"${hasOutput ? '' : ' hidden'}>${snippetOutputHtml(
+      shown,
+      error,
+      s.code,
+    )}</pre>`,
     `</div>`,
     '',
   ].join('\n');
