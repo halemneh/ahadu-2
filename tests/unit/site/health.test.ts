@@ -26,6 +26,8 @@ import {
   links,
   metaRefreshTarget,
   moduleScripts,
+  pagesCertificate,
+  rdapExpiry,
   requestKey,
   sitemapPaths,
   workerAssets,
@@ -266,5 +268,36 @@ describe('the sitemap, as the health check reads it', () => {
 
   it('finds nothing in a page that is not a sitemap, such as a 404', () => {
     expect(sitemapPaths('<html><body>404</body></html>')).toEqual([]);
+  });
+});
+
+describe('the domain registration (RDAP)', () => {
+  it('reads the expiry from the registry’s events', () => {
+    const body = JSON.stringify({
+      events: [
+        { eventAction: 'registration', eventDate: '2026-03-02T00:13:04Z' },
+        { eventAction: 'expiration', eventDate: '2027-03-02T00:13:04Z' },
+      ],
+    });
+    expect(rdapExpiry(body)).toBe('2027-03-02T00:13:04Z');
+  });
+
+  it('says it does not know, rather than guessing, for anything else', () => {
+    expect(rdapExpiry('{"events":[]}')).toBeNull();
+    expect(rdapExpiry('<html>rate limited</html>')).toBeNull();
+  });
+});
+
+describe('GitHub’s own certificate (the Pages API)', () => {
+  it('reads its expiry and state', () => {
+    const body = JSON.stringify({
+      https_certificate: { state: 'approved', expires_at: '2027-02-20' },
+    });
+    expect(pagesCertificate(body)).toEqual({ expires: '2027-02-20', state: 'approved' });
+  });
+
+  it('reports nothing for a site with no certificate', () => {
+    expect(pagesCertificate('{"cname":"ahaducode.com"}')).toEqual({ expires: null, state: null });
+    expect(pagesCertificate('not json')).toEqual({ expires: null, state: null });
   });
 });

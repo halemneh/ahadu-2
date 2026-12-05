@@ -71,6 +71,19 @@ export const REQUIRED_PATHS = [
  */
 export const CERT_FAILS_WITHIN_DAYS = 21;
 
+/**
+ * Days of domain registration left before this is a failure.
+ *
+ * A domain that lapses takes the site, the contact address and every link
+ * anyone ever shared with it — and a registrar's renewal reminder goes to one
+ * mailbox, which may not be read. A month is time to renew by hand if the
+ * automatic renewal has failed, as it does when a card on file expires.
+ */
+export const DOMAIN_FAILS_WITHIN_DAYS = 30;
+
+/** Where the `.com` registry answers RDAP — registration data, as JSON. */
+const RDAP = 'https://rdap.verisign.com/com/v1/domain/';
+
 /** How long to wait on any one request before calling it unreachable. */
 const TIMEOUT_MS = 20_000;
 
@@ -230,6 +243,41 @@ export function certificateOk(validTo, now = Date.now()) {
 }
 
 /**
+ * When a domain's registration expires, from an RDAP answer.
+ *
+ * @param {string} body
+ * @returns {string | null}
+ */
+export function rdapExpiry(body) {
+  try {
+    const reply = JSON.parse(body);
+    const event = (reply.events ?? []).find((e) => e.eventAction === 'expiration');
+    return typeof event?.eventDate === 'string' ? event.eventDate : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * When GitHub's own certificate for a Pages site expires, and whether it is
+ * in order, from the Pages API (`GET /repos/{owner}/{repo}/pages`).
+ *
+ * @param {string} body
+ * @returns {{ expires: string | null, state: string | null }}
+ */
+export function pagesCertificate(body) {
+  try {
+    const cert = JSON.parse(body).https_certificate ?? {};
+    return {
+      expires: typeof cert.expires_at === 'string' ? cert.expires_at : null,
+      state: typeof cert.state === 'string' ? cert.state : null,
+    };
+  } catch {
+    return { expires: null, state: null };
+  }
+}
+
+/**
  * Is this body the healthy answer from the contact endpoint to a GET?
  *
  * @param {string} body
@@ -269,12 +317,12 @@ export function sitemapPaths(body) {
   });
 }
 
-async function get(url, { method = 'GET' } = {}) {
+async function get(url, { method = 'GET', headers = {} } = {}) {
   try {
     const response = await fetch(url, {
       method,
       redirect: 'follow',
-      headers: { 'user-agent': USER_AGENT, accept: '*/*' },
+      headers: { 'user-agent': USER_AGENT, accept: '*/*', ...headers },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body = method === 'GET' ? await response.text() : '';
@@ -414,6 +462,11 @@ async function main(argv) {
 
   console.log('\nthe certificate');
   await checkCertificate(base);
+  if (origin === SITE) {
+    await checkPagesCertificate();
+    console.log('\nthe domain');
+    await checkDomain(new URL(SITE).hostname);
+  }
 
   console.log('\nthe contact endpoint');
   // Not derived from `--base`: the endpoint is a Worker on its own subdomain,
@@ -476,6 +529,58 @@ async function checkCertificate(base) {
   } catch (error) {
     check(`${hostname} presents a valid certificate`, false, String(error).split('\n')[0]);
   }
+}
+
+/**
+ * GitHub's own certificate for the site, which readers may never see.
+ *
+ * With Cloudflare's proxy in front of the site, the certificate a reader's
+ * browser checks is Cloudflare's, and it renews itself — so the check above
+ * stays green while the certificate behind it, GitHub's, quietly fails to
+ * renew (GitHub cannot renew it through a proxy). When that one lapses, the
+ * proxy starts refusing to connect, and every page fails at once. Only
+ * GitHub can say when it expires, so this asks the Pages API, with the
+ * workflow's token. Run by hand without one, it says it did not look.
+ */
+async function checkPagesCertificate() {
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY ?? 'halemneh/ahadu-2';
+  if (!token) {
+    console.log("  · GitHub's own certificate not checked (no GITHUB_TOKEN)");
+    return;
+  }
+  const reply = await get(`https://api.github.com/repos/${repository}/pages`, {
+    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+  });
+  if (reply.status !== 200) {
+    check("GitHub's own certificate can be read", false, describe(reply));
+    return;
+  }
+  const { expires, state } = pagesCertificate(reply.body);
+  const days = expires === null ? null : certificateDaysLeft(expires);
+  check(
+    days === null
+      ? `GitHub's certificate reports no expiry (state: ${state ?? 'none'})`
+      : `GitHub's own certificate has ${days} days left (expires ${expires}, ${state ?? 'no state'})`,
+    days !== null && days >= CERT_FAILS_WITHIN_DAYS,
+    `fewer than ${CERT_FAILS_WITHIN_DAYS} days left; GitHub has not renewed it — see DEPLOY.md, "The certificate"`,
+  );
+}
+
+/** The domain's registration, from the registry's RDAP service. */
+async function checkDomain(hostname) {
+  const reply = await get(`${RDAP}${hostname}`, { headers: { accept: 'application/rdap+json' } });
+  const expires = reply.status === 200 ? rdapExpiry(reply.body) : null;
+  const days = expires === null ? null : certificateDaysLeft(expires);
+  check(
+    days === null
+      ? `${hostname}'s registration expiry can be read`
+      : `${hostname} is registered for ${days} more days (until ${expires})`,
+    days !== null && days >= DOMAIN_FAILS_WITHIN_DAYS,
+    days === null
+      ? `${describe(reply)} from the registry`
+      : `fewer than ${DOMAIN_FAILS_WITHIN_DAYS} days left; renew it at the registrar`,
+  );
 }
 
 /**

@@ -2,7 +2,8 @@
 
 AST → values and effects. Governed by **LANGUAGE.md §4**, **§5.3**, **§6–9**.
 
-Contract: `run(program: Program, host: Host) => [Value, Diagnostic | null]`.
+Contract: `run(program: Program, host: Host, options?) => { value, diagnostic, frames }`
+(`diagnostic` is null when the program ran to the end).
 Stops at the first runtime error. `Host` supplies `write(text)` and
 `readLine(prompt?)` so the same evaluator runs under the CLI and in the
 browser — no `node:` imports in this directory (TOOLING.md §2.3).

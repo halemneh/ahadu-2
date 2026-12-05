@@ -25,10 +25,9 @@ Two things keep that true, and both should stay:
 - `destination_address` in `wrangler.toml` pins the binding itself, so
   Cloudflare refuses any other destination even if the code is wrong.
 
-The destination is in this file in the clear, which is deliberate. It is a
-project mailbox that already receives everything sent to the `hello@` address
-printed on the site, so hiding it from this repository would protect nothing
-while making the deployed configuration unreproducible. It is not anybody's
+The destination is in this file in the clear, which is deliberate. It is the
+project's contact mailbox, so hiding it from this repository would protect
+nothing while making the deployed configuration unreproducible. It is not anybody's
 personal address, and it can be rotated in three edits.
 
 ## Deploying
@@ -136,6 +135,7 @@ know.
 ```sh
 curl -X POST https://contact.ahaducode.com/ \
   -H 'content-type: application/json' \
+  -H 'origin: https://ahaducode.com' \
   --data '{"message":"ሰላም","path":"/am/","language":"am"}'
 ```
 

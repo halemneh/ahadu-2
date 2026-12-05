@@ -2,7 +2,7 @@
 
 Source text → tokens. Governed by **LANGUAGE.md §2–3** and **§9.3**.
 
-Contract: `tokenize(input: string | Uint8Array) => [Token[], Diagnostic[]]`.
+Contract: `tokenize(input: string | Uint8Array) => { tokens, diagnostics }`.
 Never throws, never stops at the first problem; diagnostics come back sorted by
 line, then `startCol`, then `endCol`.
 

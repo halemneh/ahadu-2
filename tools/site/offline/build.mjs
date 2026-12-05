@@ -46,7 +46,9 @@ function walk(dir) {
 
 /** The URL a file is requested at: `/en/learn/` for `en/learn/index.html`. */
 export function urlOf(relativePath) {
-  const segments = relativePath.split(sep).filter((s) => s !== '');
+  // Either separator: the path comes from the file system, and on Windows
+  // that writes `en\index.html`, while a URL is always `/`.
+  const segments = relativePath.split(/[\\/]/).filter((s) => s !== '');
   const last = segments[segments.length - 1];
   const encoded = segments.map((s) => encodeURIComponent(s));
   if (last === 'index.html') return `/${encoded.slice(0, -1).join('/')}${segments.length > 1 ? '/' : ''}`;
@@ -55,7 +57,9 @@ export function urlOf(relativePath) {
 
 export function finish(distDir) {
   const files = walk(distDir)
-    .map((path) => relative(distDir, path))
+    // As `/`-separated paths on every system, so the list and the version
+    // hash are the same whichever machine built the site.
+    .map((path) => relative(distDir, path).split(sep).join('/'))
     .filter((path) => !SKIP.has(path))
     .sort();
 

@@ -1,0 +1,7 @@
+# One line ending everywhere. Without this, a Windows checkout turns every
+# text file into CRLF, and the tests that compare a program's text or output
+# byte for byte fail there for no reason in the code.
+* text=auto eol=lf
+
+*.png binary
+*.vsix binary

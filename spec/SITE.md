@@ -312,11 +312,16 @@ does it, inside §6.1's rules:
   which the playground would open offline and then run nothing.
 - **Nothing leaves the site.** The worker handles only requests to the
   site's own origin; the contact endpoint is never touched.
+- **Nothing piles up.** When a new build's worker takes over, it deletes
+  the saved scripts and styles that build no longer uses (their names carry
+  content hashes, so each deploy would otherwise leave the old ones behind
+  for good). Saved pages are kept, and replaced the next time each is
+  opened online.
 - The button appears only where a service worker can run, so nobody is
   offered a promise their browser cannot keep. Nothing is registered under
   the dev server.
 
-A manifest and icons (the letter አ) let the site be installed as an app,
+A manifest and icons (the logo, ፩) let the site be installed as an app,
 from the browser's own menu; it then opens like one, and still works
 offline. The npm package (`@halemneh/ahadu`) and the VS Code extension
 (`ahadu.ahaducode`, with the interpreter built in) are the other ways to use

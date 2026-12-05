@@ -1,7 +1,10 @@
 # Roadmap
 
-The specification is done; the implementation is not. Order matters here —
-each milestone is independently verifiable, and none of them is allowed to
+Every milestone below is done, and Ahadu 2.0 is published: the site at
+ahaducode.com, the CLI as `@halemneh/ahadu` on npm, and the editor support as
+AhaduCode in VS Code (DEPLOY.md says how each is released). This file records
+the order they were built in and the bar each had to clear. Order mattered —
+each milestone is independently verifiable, and none of them was allowed to
 change the language without changing `spec/LANGUAGE.md` in the same change.
 
 ## M1 — Lexer ✅
