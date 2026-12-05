@@ -600,6 +600,8 @@ pre code {
 /* The error a snippet stopped on, after whatever it printed first. */
 .snip-typed {
   margin: 0.5rem 0 0;
+  /* In line with the bar above it. */
+  padding: 0 0.9rem;
   color: var(--muted);
   font-size: 0.88rem;
 }

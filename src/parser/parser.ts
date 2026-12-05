@@ -977,7 +977,15 @@ class Parser {
     const name = this.advance();
 
     if (!this.match('ASSIGN')) {
-      this.report(AH2013, name, msg.attributeNeedsValue(String(name.value)));
+      // `ስም` alone is an attribute missing its value. `ጻፍ(ስም)` is not an
+      // attribute at all — a statement written in the class body — and
+      // telling the learner that "ጻፍ" needs a default value misleads them.
+      const bare = this.atStatementEnd();
+      this.report(
+        AH2013,
+        name,
+        bare ? msg.attributeNeedsValue(String(name.value)) : msg.ILLEGAL_CLASS_MEMBER,
+      );
       this.synchronize();
       return null;
     }

@@ -1,0 +1,5 @@
+# A statement in a class body is not an attribute missing its value.
+# expect-error: AH2013 at 5:5
+ክላስ ሰው፦
+    ስም = "ሀ"
+    ጻፍ(ስም)
