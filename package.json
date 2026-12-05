@@ -76,7 +76,7 @@
     "prepack": "npm run clean && npm run build",
     "prepublishOnly": "npm run check",
     "vscode:grammar": "vite-node tools/vscode/write-grammar.ts",
-    "vscode:package": "npm run vscode:runtime && cd editors/vscode && npx --yes @vscode/vsce package --no-dependencies",
+    "vscode:package": "npm run vscode:runtime && cd editors/vscode && npx --yes @vscode/vsce@4.1.1 package --no-dependencies",
     "typecheck": "tsc --noEmit -p tsconfig.eslint.json",
     "vscode:runtime": "npm run build && node tools/vscode/bundle-runtime.mjs"
   },

@@ -58,10 +58,15 @@ jobs:
     # A dozen requests and a TLS handshake. Anything that takes longer than
     # this is hung, and a hung job holds the concurrency group all day.
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # To ask the Pages API when GitHub's own certificate expires, which the
+      # certificate a reader sees through Cloudflare does not show.
+      pages: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc
 
@@ -69,6 +74,37 @@ jobs:
       # the dev dependencies would only add a few hundred packages to a run
       # whose whole job is to make a dozen HTTP requests.
       - run: node tools/site/health.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # A failed run is also an issue, which stays open and visible on the
+  # repository until it is fixed and closed. An email can be missed; an open
+  # issue cannot. One issue for as long as the problem lasts: a run that fails
+  # while one is open adds a comment to it instead of opening another.
+  report:
+    needs: check
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, or add to the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: The daily site health check is failing
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "Still failing: $RUN"
+          else
+            gh issue create --title "$TITLE" --body "The check in \`tools/site/health.mjs\` failed: $RUN
+
+          Its log says which check failed and why. Close this issue once the site is healthy again; a later failure opens a new one."
+          fi
 
   # ---------------------------------------------------------------------------
   # Why there is a second job here at all
@@ -131,7 +167,7 @@ jobs:
       # possible.
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Push an empty commit if nothing else has been pushed in 50 days
         env:

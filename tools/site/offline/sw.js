@@ -46,8 +46,31 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(Promise.all([self.clients.claim(), prune()]));
 });
+
+/**
+ * Drops scripts and styles that this build no longer uses.
+ *
+ * Their names carry content hashes, so every deploy that changes one leaves
+ * the old file in the cache under a name nothing will ask for again. Without
+ * this the cache only ever grew, by a few hundred kilobytes a deploy, on the
+ * phones of exactly the readers short of space and data. Pages are kept:
+ * they are what a reader saved, and a fresh copy replaces each one the next
+ * time it is opened online.
+ */
+async function prune() {
+  try {
+    const keep = new Set(await fileList());
+    const cache = await caches.open(CACHE);
+    for (const request of await cache.keys()) {
+      const path = new URL(request.url).pathname;
+      if (path.includes('/assets/') && !keep.has(path)) await cache.delete(request);
+    }
+  } catch {
+    // Offline, or no list: nothing is lost by pruning on the next update.
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
@@ -104,16 +127,20 @@ async function file(request, url) {
   const saved = await cache.match(request, { ignoreSearch: true });
   const hashed = url.pathname.includes('/assets/');
 
-  const refresh = fetch(request).then(async (response) => {
-    if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
-    return response;
-  });
+  // Started only when wanted. It used to start for every request, so even a
+  // hashed file already saved was fetched again — and, offline, every such
+  // fetch failed with an error nobody handled.
+  const refresh = () =>
+    fetch(request).then(async (response) => {
+      if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+      return response;
+    });
 
   if (saved !== undefined) {
-    if (!hashed) refresh.catch(() => undefined);
+    if (!hashed) refresh().catch(() => undefined);
     return saved;
   }
-  return refresh;
+  return refresh();
 }
 
 /*

@@ -26,8 +26,9 @@ npm run build     # tsc
   `node:` or take dependencies.
 - Positions are 1-based and inclusive (`line`, `startCol`, `endCol`), and
   columns count **code points**, not UTF-16 units.
-- Lexer and parser never throw. They return `[result, diagnostics]` with
-  diagnostics sorted by line, then `startCol`, then `endCol`.
+- Lexer and parser never throw. They return an object holding the result and
+  its diagnostics — `{ tokens, diagnostics }`, `{ program, diagnostics }` —
+  with diagnostics sorted by line, then `startCol`, then `endCol`.
 - Error messages are Amharic text plus a stable `AHxxxx` code from
   LANGUAGE.md §9.2. Tooling matches the code; humans read the text.
 

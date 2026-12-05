@@ -14,9 +14,8 @@ compatibility_date = "2025-11-01"
 # it restates a restriction the plan already imposes, and keeps restating it
 # if the account is ever upgraded, when that restriction would otherwise lift.
 #
-# This address is deliberately public. It is a project mailbox, not a personal
-# one, and it already receives whatever is sent to the hello@ address printed
-# on the site. To rotate it: verify the new address in Email Routing, change
+# This address is deliberately public. It is the project's contact mailbox,
+# not a personal one. To rotate it: verify the new address in Email Routing, change
 # the routing rule, change both lines here, redeploy.
 [[send_email]]
 name = "MAIL"
@@ -30,10 +29,11 @@ CONTACT_TO = "ahaducode@proton.me"
 # what Cloudflare requires of a sender; the mailbox itself need not exist.
 CONTACT_FROM = "noreply@ahaducode.com"
 
-# Origins allowed to read the reply, comma separated. Not a security boundary
-# — curl ignores CORS — but it keeps the endpoint from being embedded in
-# someone else's page. The first one is the fallback for requests with no
-# Origin header.
+# The only origins whose pages may post, comma separated; a request from any
+# other origin is refused with 403. A program outside a browser can claim any
+# origin it likes, so this stops other sites' pages using the endpoint, not a
+# determined sender (the honeypot and, if set, Turnstile are for that). The
+# first one is the fallback for requests with no Origin header.
 ALLOWED_ORIGINS = "https://ahaducode.com,http://localhost:5174,http://localhost:5179"
 
 # TURNSTILE_SECRET is deliberately absent. With no secret the Worker takes

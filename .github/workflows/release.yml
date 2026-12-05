@@ -1,58 +1,147 @@
-# Publishes @halemneh/ahadu to npm when a GitHub release is published.
+# Publishes a release when its tag is pushed. Two kinds of tag:
 #
-# Make a release whose tag is the package version with a `v` in front —
-# `v2.0.0` for "version": "2.0.0" — and this checks, builds and publishes
-# it. A tag that does not match package.json is refused rather than
-# publishing something other than what the release says.
+#   v2.0.2         → the npm package @halemneh/ahadu, at that version
+#   vscode-v0.2.3  → the VS Code extension ahadu.ahaducode, at that version
 #
-# Needs one repository secret, NPM_TOKEN: an npm "granular access token"
-# with read and write access to @halemneh/ahadu only. See DEPLOY.md.
+# Bump the version (package.json, or editors/vscode/package.json and its
+# CHANGELOG), merge, then tag that commit on main and push the tag:
 #
-# `--provenance` attaches a signed statement of which commit and workflow
-# built the package, which npm shows on the package page. It is why this job
-# can mint an OIDC token, and the only thing it can do with one.
+#   git tag v2.0.2 && git push origin v2.0.2
+#
+# A tag that does not match the version in the file is refused, rather than
+# publishing something other than what the tag says. A version that is
+# already published is skipped, so pushing a tag again is harmless.
+#
+# Each also makes a GitHub Release with notes generated from the merged pull
+# requests, which is this project's changelog; the extension's carries the
+# .vsix, so it can be installed by hand from there.
+#
+# npm: **trusted publishing**. npm trusts this workflow, in this repository,
+# to publish this package; it proves who it is with a short-lived OIDC token,
+# so there is no npm token to store, leak or renew, and npm attaches
+# provenance — which commit built the package — on its own. Set up once on
+# npmjs.com (DEPLOY.md, "Releasing").
+#
+# VS Code: published to the Visual Studio Marketplace when the VSCE_PAT
+# secret exists, and to Open VSX (VSCodium, Cursor and others) when OVSX_PAT
+# does. Without them the .vsix is still built and attached to the release.
 #
 # Actions are pinned to commit SHAs, not tags, because a tag can be moved.
 
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['v*', 'vscode-v*']
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  npm:
+    if: startsWith(github.ref_name, 'v') && !startsWith(github.ref_name, 'vscode-')
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write
+      contents: write # the GitHub Release
+      id-token: write # npm trusted publishing, and provenance
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc
           cache: npm
           registry-url: https://registry.npmjs.org
 
-      - name: The release tag matches the package version
+      - name: The tag matches the package version
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           version="v$(node -p "require('./package.json').version")"
           if [ "$TAG" != "$version" ]; then
-            echo "Release tag $TAG does not match package.json ($version)."
+            echo "Tag $TAG does not match package.json ($version)."
             exit 1
           fi
 
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@11
+
       - run: npm ci
 
-      # `prepublishOnly` runs `npm run check` and `prepack` builds from a
-      # clean dist/, so nothing that fails the checks, and nothing stale, is
-      # published.
-      - run: npm publish --provenance --access public
+      # `prepublishOnly` runs `npm run check` and `prepack` builds from a clean
+      # dist/, so nothing that fails the checks, and nothing stale, ships.
+      - name: Publish, unless this version is already on npm
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if npm view "@halemneh/ahadu@$version" version >/dev/null 2>&1; then
+            echo "@halemneh/ahadu@$version is already published; nothing to do."
+          else
+            npm publish --access public
+          fi
+
+      - name: GitHub Release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --generate-notes --title "Ahadu $TAG"
+
+  vscode:
+    if: startsWith(github.ref_name, 'vscode-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the GitHub Release
+    env:
+      # Empty when the secret does not exist, and the step that needs it is
+      # then skipped.
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: The tag matches the extension version
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./editors/vscode/package.json').version")"
+          if [ "$TAG" != "vscode-v$version" ]; then
+            echo "Tag $TAG does not match editors/vscode/package.json (vscode-v$version)."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+
+      # Builds the interpreter, copies it into the extension and packages it.
+      - run: npm run check
+      - run: npm run vscode:package
+
+      - name: GitHub Release, with the .vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VSIX: editors/vscode/ahaducode-${{ steps.version.outputs.version }}.vsix
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" "$VSIX" --verify-tag --generate-notes \
+              --title "AhaduCode ${{ steps.version.outputs.version }} (VS Code)"
+
+      - name: Visual Studio Marketplace
+        if: env.VSCE_PAT != ''
+        working-directory: editors/vscode
+        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath "ahaducode-${{ steps.version.outputs.version }}.vsix" --skip-duplicate
+
+      - name: Open VSX
+        if: env.OVSX_PAT != ''
+        run: npx --yes ovsx@1.4.0 publish "editors/vscode/ahaducode-${{ steps.version.outputs.version }}.vsix" --skip-duplicate -p "$OVSX_PAT"

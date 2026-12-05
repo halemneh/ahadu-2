@@ -23,8 +23,8 @@ own engine, so nothing else needs installing — no Node.js, no npm. Programs
 run directly as the terminal's process. **Ahadu: Cli Path** is now optional:
 set it only to use a separately installed `ahadu`.
 
-## 0.1.0
+## 0.1.0 (not published)
 
-First release: colouring generated from the language's own keyword table,
+The first version, built but never released: colouring generated from the language's own keyword table,
 editing support (comments, brackets, indentation after `፦`), and the
 **Run File** and **Open REPL** commands using the `ahadu` CLI.

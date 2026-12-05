@@ -54,8 +54,9 @@ Linux all include, and a font with Ethiopic in it (Nyala or Ebrima on Windows,
 Kefa on macOS, or the free Noto Sans Ethiopic). On Windows, use Windows
 Terminal rather than the old console window, which cannot draw Ge'ez.
 
-**In VS Code:** the extension in [`editors/vscode/`](editors/vscode/) colours
-Ahadu, indents after `፦`, and runs the open file with ▶ or Ctrl/Cmd+Enter.
+**In VS Code:** the [AhaduCode extension](https://marketplace.visualstudio.com/items?itemName=ahadu.ahaducode)
+(source in [`editors/vscode/`](editors/vscode/)) colours Ahadu, indents after
+`፦`, and runs the open file with ▶ or Ctrl/Cmd+Enter.
 The interpreter is built in, so it needs nothing else installed — not even
 Node.js.
 
@@ -77,7 +78,11 @@ diagnostics.
 ## Status
 
 The specification, the lexer, parser and interpreter, the CLI and REPL, the
-playground and the site are complete; [`ROADMAP.md`](ROADMAP.md) records the
+playground and the site are complete, and published: the site at
+[ahaducode.com](https://ahaducode.com), the CLI as
+[`@halemneh/ahadu`](https://www.npmjs.com/package/@halemneh/ahadu) on npm, and
+the editor support as [AhaduCode](https://marketplace.visualstudio.com/items?itemName=ahadu.ahaducode)
+for VS Code. [`ROADMAP.md`](ROADMAP.md) records the
 order they were built in and the bar each had to clear. `npm run check` runs
 the whole test suite, including a conformance corpus with a case for every
 error code in the spec.
@@ -253,7 +258,8 @@ spec/
   LANGUAGE.md         normative language specification
   GRAMMAR.ebnf        formal grammar
   CHANGES-FROM-V1.md  every v1 conflict, defect, and gap, with resolutions
-  TOOLING.md          CLI, playground, and conformance-suite design
+  TOOLING.md          CLI, playground, editor, and conformance-suite design
+  SITE.md             the website: lessons, offline, privacy rules
 src/
   lexer/              source text → tokens
   parser/             tokens → AST
@@ -263,14 +269,22 @@ tests/
   conformance/        whole programs with expected output — defines the language
   unit/               stage-level tests — localize a failure
 examples/             runnable Ahadu programs, also used by the playground
-tools/playground/     browser editor with live token and AST panels
+editors/vscode/       the VS Code extension, with the interpreter built in
+tools/
+  playground/         browser editor and console
+  site/               the website's generator, lessons (content/) and health check
+  shared/             what the site and the playground share
+  contact-worker/     the contact form's endpoint, a Cloudflare Worker
+  brand/              the logo and the icons made from it
+  vscode/             the extension's generated grammar and bundled runtime
 ```
 
 ## Hosting
 
 The website is static files; `npm run site:build` produces them, the playground
-included. [DEPLOY.md](DEPLOY.md) covers hosting it free and pointing a domain
-at it.
+included. [DEPLOY.md](DEPLOY.md) covers how the site, the npm package and the
+extension are hosted and released, what expires and when, and what to do when
+the daily health check fails.
 
 ## How this repository works
 
@@ -285,9 +299,11 @@ at it.
 
 ## Acknowledgements
 
-Ge'ez rendering uses [Noto Serif Ethiopic](https://fonts.google.com/noto/specimen/Noto+Serif+Ethiopic)
-(SIL Open Font License), and the logo — the Ge'ez numeral one, ፩ — is drawn from its Bold weight
-([`tools/brand/`](tools/brand/README.md)).
+The logo — the Ge'ez numeral one, ፩ — is drawn from the Bold weight of
+[Noto Serif Ethiopic](https://fonts.google.com/noto/specimen/Noto+Serif+Ethiopic)
+(SIL Open Font License; [`tools/brand/`](tools/brand/README.md)). The site
+itself ships no font: Ge'ez is drawn with whatever Ethiopic font the reader's
+device has.
 
 ## Licence
 
