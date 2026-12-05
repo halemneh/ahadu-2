@@ -1,0 +1,5 @@
+# A bracket left open at the end of a line: the next line's first word is
+# where the `)` should have been, so this one is AH2002.
+# expect-error: AH2002 at 5:1
+ጻፍ(1
+ጻፍ(2)

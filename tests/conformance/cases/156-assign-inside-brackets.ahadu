@@ -1,0 +1,5 @@
+# `=` inside brackets is almost always `==` meant. The bracket is there, so
+# the error is not a missing bracket (AH2002) but the `=` itself (§9.2).
+# expect-error: AH2001 at 5:6
+ሀ = 1
+ጻፍ(ሀ = 1)

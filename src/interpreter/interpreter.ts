@@ -513,16 +513,7 @@ export class Interpreter {
 
   private execute(statement: Statement, scope: Scope): Value {
     this.step(statement);
-    // Rebuilt rather than mutated, so `callStack` hands out frozen copies.
-    // Everything on the frame other than the line must be carried across:
-    // dropping `fromLibrary` here is what makes a library error point at a
-    // line the learner never wrote (§8.5).
-    const current = this.frames[this.frames.length - 1];
-    this.frames[this.frames.length - 1] = {
-      name: current?.name ?? GLOBAL_SCOPE_NAME,
-      line: statement.line,
-      ...(current?.fromLibrary === true ? { fromLibrary: true as const } : {}),
-    };
+    this.atLine(statement.line);
 
     switch (statement.type) {
       case 'ExpressionStatement': {
@@ -621,7 +612,30 @@ export class Interpreter {
   }
 
   /** Evaluates a condition, which must be `እውነታ` — there is no truthiness (§4.4). */
+  /**
+   * Records that the innermost frame is now running `line`, so an error —
+   * or a library error, or a traceback — names it.
+   *
+   * Rebuilt rather than mutated, so `callStack` hands out frozen copies.
+   * Everything on the frame other than the line must be carried across:
+   * dropping `fromLibrary` here is what makes a library error point at a
+   * line the learner never wrote (§8.5).
+   */
+  private atLine(line: number): void {
+    const current = this.frames[this.frames.length - 1];
+    this.frames[this.frames.length - 1] = {
+      name: current?.name ?? GLOBAL_SCOPE_NAME,
+      line,
+      ...(current?.fromLibrary === true ? { fromLibrary: true as const } : {}),
+    };
+  }
+
   private condition(expression: Expression, scope: Scope): boolean {
+    // A condition is not a statement of its own, so nothing else moves the
+    // frame to its line: a loop's condition, checked again after its body,
+    // and a `ግን` branch's, both used to report errors on whichever line ran
+    // last — inside the body, or the `ከሆነ` above.
+    this.atLine(expression.line);
     const value = this.evaluate(expression, scope);
     if (value.kind !== 'boolean') {
       this.fail(AH3005, expression, err.nonBooleanCondition(typeName(value)));

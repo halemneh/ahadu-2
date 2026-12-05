@@ -1,0 +1,9 @@
+# A library error in a `ግን` condition is reported on that line, not on the
+# `ከሆነ` above it (§8.5).
+# expect-error: AH3002 at 8:1
+ዝ = ["ሀ"]
+ሀ = 0
+ሀ > 1 ከሆነ፦
+    ጻፍ(1)
+ግን ደምር(ዝ) > 1 ከሆነ፦
+    ጻፍ(2)

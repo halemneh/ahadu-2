@@ -171,8 +171,8 @@ describe('the loop variable is an ordinary identifier', () => {
   it('cannot be a reserved word — ፊደል is held for a future char type (§3.2)', () => {
     // Worth pinning: ፊደል ("letter") is the word a learner reaches for when
     // walking a string, and it is reserved. The parse error has to be the one
-    // that says so rather than something about the loop.
-    expect(code(lines('"ሀ" ለእያንዳንዱ ፊደል፦', '    ጻፍ(ፊደል)'))).toBe('AH2001');
+    // that says so (AH2010) rather than asking for a name it was given.
+    expect(code(lines('"ሀ" ለእያንዳንዱ ፊደል፦', '    ጻፍ(ፊደል)'))).toBe('AH2010');
   });
 
   it('accepts a የ-prefixed name like any other identifier (§3.3)', () => {

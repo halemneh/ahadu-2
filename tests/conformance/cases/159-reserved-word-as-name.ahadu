@@ -1,0 +1,6 @@
+# A reserved word where a name goes is AH2010, saying so — not "a name is
+# needed" where the learner wrote one (§3.2).
+# expect-error: AH2010 at 5:11
+ጽ = "ሰላም"
+ጽ ለእያንዳንዱ ፊደል፦
+    ጻፍ(ፊደል)

@@ -1450,6 +1450,21 @@ error, while `x[1:2] = v` is refused on sight and so is `AH2009`.
   containing error placeholders. This is what makes live highlighting of a
   half-typed file possible.
 
+  A line abandoned this way that ended in `፦` was opening a block, and the
+  block's indented lines are skipped with it: `ሀ > 1 ከሆን፦`, with a
+  misspelt keyword, is one error, not one more for every line beneath it.
+
+  An error names what is actually wrong, where the learner can see it:
+
+  - `AH2002` (missing closer) only when the closer really is missing — the
+    line, or the input, ends first, or the next line begins. Anything else
+    inside brackets is `AH2001`, naming the `፣` or closer it expected; and
+    `=` inside brackets, or `=` before `ከሆነ` / `እስከሆነ`, is `AH2001` with
+    the hint to use `==`.
+  - A reserved word (§3.2) where a name is expected — a variable, a
+    parameter, a function, a class, an attribute, a member, or the name
+    after `ለእያንዳንዱ` — is `AH2010`, saying the word is reserved.
+
   Never throwing includes never running out of stack, so nesting is limited:
   brackets and prefix operators (`-`, `ተቃርኖ`, `^`) nest at most **100** deep,
   blocks at most **50**, and a finished expression or statement tree at most
@@ -1457,7 +1472,9 @@ error, while `x[1:2] = v` is refused on sight and so is `AH2009`.
   would be evaluated recursively. Past any of these the parser reports
   `AH2016` and abandons the line. No program a person writes comes near them.
 - **Evaluator**: stops at the first runtime error and returns it. There is no
-  exception handling in 2.0.
+  exception handling in 2.0. A runtime error, and each line of its traceback,
+  names the line that was running: for a condition — `ከሆነ`, `ግን`, or a
+  loop's, checked again after each pass — the condition's own line.
 - **Anything unexpected**: if a stage fails in a way it was never meant to —
   a bug in the implementation, or a host callback that throws — it MUST
   still return, with the single diagnostic `AH9001`. Its message is in
