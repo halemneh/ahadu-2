@@ -102,7 +102,18 @@ describe('verifying a snippet', () => {
     const bad = snippet({ code: 'ጻፍ(10 / 0)', kind: 'error', expectedCode: 'AH3003' });
     const result = verify(bad, 'x.md');
     expect(result.failed).toBe(true);
-    expect(result.output).toContain('AH3003');
+    expect(result.error).toContain('AH3003');
+  });
+
+  it('keeps what a failing snippet printed before its error', () => {
+    const bad = snippet({
+      code: 'ጻፍ("ይጀምራል")\nጻፍ(10 / 0)',
+      kind: 'error',
+      expectedCode: 'AH3003',
+    });
+    const result = verify(bad, 'x.md');
+    expect(result.output).toBe('ይጀምራል\n');
+    expect(result.error).toContain('AH3003');
   });
 
   it('rejects a failing snippet that raises a different code', () => {
@@ -130,6 +141,13 @@ describe('verifying a snippet', () => {
 describe('rendering a page', () => {
   const view = (markdown: string): ReturnType<typeof render> =>
     render({ markdown, where: 'x.md', strings: strings('en'), base: '/en' });
+
+  it('shows an error snippet’s printed lines, then its error, marked apart', () => {
+    const out = view('```ahadu error=AH3003\nጻፍ("ይጀምራል")\nጻፍ(10 / 0)\n```\n');
+    expect(out.html).toMatch(
+      /<pre class="snip-out"><code>ይጀምራል\n<span class="snip-err">\[AH3003\]/,
+    );
+  });
 
   it('turns an Ahadu fence into an editable, runnable snippet', () => {
     const out = view('```ahadu\nጻፍ("ሰላም")\n```\n');

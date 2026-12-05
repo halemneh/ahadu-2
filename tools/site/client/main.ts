@@ -20,7 +20,7 @@
 import { tokenize } from '../../../src/lexer/index.js';
 import { highlight } from '../../playground/highlight.js';
 import { evaluate } from '../../playground/evaluate.js';
-import { escapeHtml } from '../../playground/view.js';
+import { snippetOutputHtml } from '../../playground/view.js';
 import { formatDiagnostic } from '../../../src/diagnostics.js';
 import { encodeProgram } from '../../shared/share.js';
 import { setUpMenu } from '../../shared/menu.js';
@@ -132,16 +132,15 @@ function runSnippet(snippet: HTMLElement, source: string): void {
     now: Date.now(),
   });
 
-  const failed = reply.stoppedAt !== null;
-  const text = failed ? reply.diagnostics.map((d) => formatDiagnostic(d)).join('\n') : reply.output;
+  const error =
+    reply.stoppedAt === null ? '' : reply.diagnostics.map((d) => formatDiagnostic(d)).join('\n');
+  const printed =
+    reply.output.trim() === '' && error === '' ? (snippet.dataset.empty ?? '') : reply.output;
 
   out.hidden = false;
-  out.classList.toggle('snip-out-bad', failed);
   // No longer the build's verified output, so the page stops claiming it is.
   snippet.classList.add('snip-ran');
-  out.innerHTML = `<code>${escapeHtml(
-    text.trim() === '' ? (snippet.dataset.empty ?? '') : text,
-  )}</code>`;
+  out.innerHTML = snippetOutputHtml(printed, error);
 }
 
 function setUpSnippet(snippet: HTMLElement): void {

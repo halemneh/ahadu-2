@@ -126,11 +126,11 @@ Work out the area and the perimeter of a rectangle 7 long and 4 wide.
 <summary>Show the answer</summary>
 
 ```ahadu
-ርዝመት = 7
-ወርድ = 4
+ርዝመቱ = 7
+ወርዱ = 4
 
-ጻፍ("ስፋት፦"፣ ርዝመት * ወርድ)
-ጻፍ("ዙሪያ፦"፣ 2 * (ርዝመት + ወርድ))
+ጻፍ("ስፋት፦"፣ ርዝመቱ * ወርዱ)
+ጻፍ("ዙሪያ፦"፣ 2 * (ርዝመቱ + ወርዱ))
 ```
 
 ```ውጤት

@@ -15,6 +15,7 @@ import {
   escapeHtml,
   exampleName,
   outputHtml,
+  snippetOutputHtml,
   statusOf,
   tokenRowsHtml,
 } from '../../../tools/playground/view.js';
@@ -350,5 +351,21 @@ describe('a diagnostic card (§2.1)', () => {
     );
     expect(html).not.toContain('<img>');
     expect(html).toContain('&lt;img&gt;');
+  });
+});
+
+describe('a lesson snippet’s output box (SITE.md §4.2)', () => {
+  it('shows what was printed, then the error on its own line', () => {
+    expect(snippetOutputHtml('ሀ\nለ', '[AH3001] <x>')).toBe(
+      '<code>ሀ\nለ\n<span class="snip-err">[AH3001] &lt;x&gt;</span></code>',
+    );
+  });
+
+  it('shows the output alone when nothing failed', () => {
+    expect(snippetOutputHtml('ሰላም\n', '')).toBe('<code>ሰላም\n</code>');
+  });
+
+  it('shows the error alone when nothing was printed first', () => {
+    expect(snippetOutputHtml('', 'e')).toBe('<code><span class="snip-err">e</span></code>');
   });
 });

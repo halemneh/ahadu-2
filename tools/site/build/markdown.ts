@@ -17,7 +17,7 @@ import { Marked } from 'marked';
 import type { Token as MdToken, TokensList } from 'marked';
 import { tokenize } from '../../../src/lexer/index.js';
 import { highlight } from '../../playground/highlight.js';
-import { escapeHtml } from '../../playground/view.js';
+import { escapeHtml, snippetOutputHtml } from '../../playground/view.js';
 import { encodeProgram } from '../../shared/share.js';
 import { parseInfo, verify } from './snippet.js';
 import type { Snippet } from './snippet.js';
@@ -261,8 +261,8 @@ function renderSnippet(snippet: Snippet, input: RenderInput): string {
       : snippet.varies === true
         ? s.snippetVaries
         : s.snippetVerified;
-  const outClass = snippet.kind === 'error' ? 'snip-out snip-out-bad' : 'snip-out';
-  const hasOutput = shown.trim() !== '';
+  const error = snippet.kind === 'error' && snippet.varies !== true ? result.error : '';
+  const hasOutput = shown.trim() !== '' || error !== '';
 
   // The textarea holds the source: it is what the reader edits and what Run
   // reads, so there is no second copy to fall out of step with the backdrop.
@@ -289,7 +289,7 @@ function renderSnippet(snippet: Snippet, input: RenderInput): string {
     )}" data-open-playground>${escapeHtml(s.openInPlayground)}</a>`,
     `    <span class="snip-note">${escapeHtml(note)}</span>`,
     `  </div>`,
-    `  <pre class="${outClass}"${hasOutput ? '' : ' hidden'}><code>${escapeHtml(shown)}</code></pre>`,
+    `  <pre class="snip-out"${hasOutput ? '' : ' hidden'}>${snippetOutputHtml(shown, error)}</pre>`,
     `</div>`,
     '',
   ].join('\n');

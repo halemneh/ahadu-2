@@ -29,6 +29,21 @@ export interface Analysis {
  * in attributes too (a meta description, a snippet's `data-input`), where an
  * unescaped quote would end the attribute early and cut the value short.
  */
+/**
+ * A lesson snippet's output box: what the program printed, then — when it
+ * stopped on an error — the error, marked so it can be told apart
+ * (SITE.md §4.2).
+ *
+ * The printed part is kept. Showing only the error threw away everything a
+ * program wrote before it failed, which is exactly what a learner adds
+ * `ጻፍ` lines to see.
+ */
+export function snippetOutputHtml(printed: string, error: string): string {
+  if (error === '') return `<code>${escapeHtml(printed)}</code>`;
+  const before = printed === '' || printed.endsWith('\n') ? printed : `${printed}\n`;
+  return `<code>${escapeHtml(before)}<span class="snip-err">${escapeHtml(error)}</span></code>`;
+}
+
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
