@@ -6,35 +6,18 @@
  * `file://` browser.
  */
 
-import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { serveBuilt } from './serve-built.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, 'dist');
 const out = resolve(here, 'shots');
 mkdirSync(out, { recursive: true });
 
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-};
-
-const server = createServer((req, res) => {
-  let path = join(root, decodeURIComponent((req.url ?? '/').split('?')[0]));
-  if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html');
-  if (!existsSync(path)) {
-    res.writeHead(404).end('not found');
-    return;
-  }
-  res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
-  createReadStream(path).pipe(res);
-});
-
-await new Promise((done) => server.listen(5180, done));
+const server = await serveBuilt(root, 5180);
 const base = 'http://localhost:5180';
 const browser = await chromium.launch({ channel: 'chrome' });
 
