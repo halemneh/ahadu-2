@@ -17,6 +17,13 @@ updates:
     groups:
       tooling:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7, the native compiler, is not yet accepted by
+      # typescript-eslint (its peer range stops below 6.1), so `npm ci` cannot
+      # install the two together. Remove this once a typescript-eslint
+      # release's peerDependencies include 7.
+      - dependency-name: typescript
+        versions: ['>= 7.0.0']
     commit-message:
       prefix: deps
 

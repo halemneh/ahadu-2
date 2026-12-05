@@ -242,9 +242,8 @@ export function attachCompletion(area: HTMLTextAreaElement, options: CompletionO
     update(false);
   });
 
-  area.addEventListener('input', (event) => {
+  area.addEventListener('input', (input) => {
     if (composing || ours) return;
-    const input = event as InputEvent;
     // Once the list is up it follows every edit, deletions included; it only
     // *opens* on a typed letter or `.`, so pasting or pressing Enter does not
     // throw a list in front of the reader.
