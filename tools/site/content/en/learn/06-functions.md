@@ -59,6 +59,24 @@ A function can hand a value back with `ተመላሽ`.
 9
 ```
 
+## No ተመላሽ: ምንም
+
+A function that ends without `ተመላሽ` gives back `ምንም` — "nothing".
+`ሰላምታ` above writes a line, but it hands nothing back:
+
+```ahadu
+ተግባር ሰላምታ(ስም)፦
+    ጻፍ("ሰላም"፣ ስም)
+
+መልስ = ሰላምታ("አበበ")
+ጻፍ(መልስ)
+```
+
+```ውጤት
+ሰላም አበበ
+ምንም
+```
+
 ## Why they are worth it
 
 A function gives you three things:
@@ -66,6 +84,51 @@ A function gives you three things:
 1. **No repetition** — write it once, call it many times
 2. **A name** — `ትልቁ(ሀ፣ ለ)` says more than three lines of comparison
 3. **One place to fix** — a mistake is corrected in a single spot
+
+## Variables outside a function
+
+A function can read a variable from outside it, but it cannot give that
+variable a new value. This surprises everyone once:
+
+```ahadu
+ቆጣሪ = 0
+
+ተግባር ጨምር_አንድ()፦
+    ቆጣሪ = ቆጣሪ + 1
+
+ጨምር_አንድ()
+ጨምር_አንድ()
+ጻፍ(ቆጣሪ)
+```
+
+```ውጤት
+0
+```
+
+Inside the function, `ቆጣሪ = ቆጣሪ + 1` reads the outside `ቆጣሪ`, adds one,
+and puts the result in a **new** `ቆጣሪ` that belongs to the function. The
+outside `ቆጣሪ` is never changed. Assigning with `=` inside a function always
+makes or changes the function's own variable.
+
+The fix is to hand the new value back with `ተመላሽ`, and store it outside:
+
+```ahadu
+ቆጣሪ = 0
+
+ተግባር ጨምር_አንድ(ቁ)፦
+    ተመላሽ ቁ + 1
+
+ቆጣሪ = ጨምር_አንድ(ቆጣሪ)
+ቆጣሪ = ጨምር_አንድ(ቆጣሪ)
+ጻፍ(ቆጣሪ)
+```
+
+```ውጤት
+2
+```
+
+If you know Python or JavaScript: there is no `global`, and this is not an
+error. The outside variable simply stays as it was.
 
 ## A function that calls itself
 
@@ -88,28 +151,77 @@ A function may call itself. This is called recursion.
 1. That **stopping condition** is what makes it finish; without one it never
 would.
 
-## Input from the person running it
+## Exercises
 
-`አንብብ` reads a line from whoever is running the program.
+### 1. What does it print?
 
-```ahadu
-ስም = አንብብ("ስምህ ማን ነው? ")
-ጻፍ("እንኳን ደህና መጣህ"፣ ስም)
+```ahadu fragment
+ነጥብ = 10
+
+ተግባር ቀይር()፦
+    ነጥብ = 99
+    ጻፍ("ውስጥ፦"፣ ነጥብ)
+
+ቀይር()
+ጻፍ("ውጭ፦"፣ ነጥብ)
 ```
 
-```ግቤት
-አበበ
+<details class="answer">
+<summary>Show the answer</summary>
+
+Inside the function, `ነጥብ = 99` makes the function's own `ነጥብ`. The
+outside one is still 10.
+
+```ahadu
+ነጥብ = 10
+
+ተግባር ቀይር()፦
+    ነጥብ = 99
+    ጻፍ("ውስጥ፦"፣ ነጥብ)
+
+ቀይር()
+ጻፍ("ውጭ፦"፣ ነጥብ)
 ```
 
 ```ውጤት
-ስምህ ማን ነው? እንኳን ደህና መጣህ አበበ
+ውስጥ፦ 99
+ውጭ፦ 10
 ```
 
-Running this one asks you for the answer first.
+</details>
 
-## Exercise
+### 2. Change a program
 
-Write a function that returns whether a number is even.
+Change `ትልቁ` so it takes three numbers and returns the largest.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+```ahadu
+ተግባር ትልቁ(ሀ፣ ለ፣ ሐ)፦
+    ሀ >= ለ እና ሀ >= ሐ ከሆነ፦
+        ተመላሽ ሀ
+    ለ >= ሐ ከሆነ፦
+        ተመላሽ ለ
+    ተመላሽ ሐ
+
+ጻፍ(ትልቁ(12፣ 7፣ 30))
+ጻፍ(ትልቁ(3፣ 9፣ 4))
+ጻፍ(ትልቁ(8፣ 2፣ 5))
+```
+
+```ውጤት
+30
+9
+8
+```
+
+</details>
+
+### 3. Write your own
+
+Write a function `ጥንድ_ነው(ቁ)` that returns whether a number is even. Then use
+it to count the even numbers in `[3፣ 8፣ 10፣ 7፣ 4]`.
 
 <details class="answer">
 <summary>Show the answer</summary>
@@ -118,13 +230,18 @@ Write a function that returns whether a number is even.
 ተግባር ጥንድ_ነው(ቁ)፦
     ተመላሽ ቁ % 2 == 0
 
-ጻፍ(ጥንድ_ነው(4))
-ጻፍ(ጥንድ_ነው(7))
+ቁጥሮች = [3፣ 8፣ 10፣ 7፣ 4]
+ብዛት = 0
+
+ቁጥሮች ለእያንዳንዱ ቁ፦
+    ጥንድ_ነው(ቁ) ከሆነ፦
+        ብዛት = ብዛት + 1
+
+ጻፍ("ጥንዶች፦"፣ ብዛት)
 ```
 
 ```ውጤት
-እውነት
-ሃሰት
+ጥንዶች፦ 3
 ```
 
 </details>

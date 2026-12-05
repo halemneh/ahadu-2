@@ -33,12 +33,7 @@ Ahadu follows the Amharic:
 ```
 
 Read aloud, the code is the sentence. `፦` is the Ethiopic colon, and it means
-"what follows belongs to this".
-
-> This is also the single biggest fix in version 2. Version 1 parsed these
-> clauses the other way round, so conditions ran inverted — and 7,600 passing
-> tests never noticed, because none of them ran a whole program and looked at
-> what it printed.
+"what follows belongs to this". If your keyboard has no `፦`, type `:-`.
 
 ## Two ways
 
@@ -95,6 +90,35 @@ looked at.
 
 `=` and `==` are different. `=` stores a value; `==` compares two.
 
+## True and false
+
+Ahadu has two truth values: `እውነት` (true) and `ሃሰት` (false). A comparison
+always gives one of them:
+
+```ahadu
+ጻፍ(5 > 3)
+ጻፍ(5 < 3)
+ጻፍ(2 + 2 == 4)
+```
+
+```ውጤት
+እውነት
+ሃሰት
+እውነት
+```
+
+A condition must be one of these two. Anything else — a number, a piece of
+text — is an error, even if it looks like it should mean "yes":
+
+```ahadu error=AH3005
+ስም = "አበበ"
+
+ስም ከሆነ፦
+    ጻፍ("ስም አለ")
+```
+
+Say what you mean instead, for example `ስም != "" ከሆነ፦`.
+
 ## Joining conditions
 
 `እና` (and), `ወይም` (or) and `ተቃርኖ` (not) combine conditions.
@@ -127,8 +151,8 @@ false becomes true. `!` means the same.
 
 ## Indentation counts
 
-The lines after `፦` must be indented. Everything indented belongs to the
-condition.
+The lines after `፦` must be indented by 4 spaces. Everything indented belongs
+to the condition.
 
 ```ahadu
 አሃዝ = 4
@@ -146,7 +170,72 @@ condition.
 ይህ ግን ሁልጊዜ ይጻፋል
 ```
 
-## Exercise
+Each step in is 4 spaces. Three or five spaces is an error.
+
+## Exercises
+
+### 1. What does it print?
+
+```ahadu fragment
+ነጥብ = 85
+
+ነጥብ > 89 ከሆነ፦
+    ጻፍ("ኤ")
+ግን ነጥብ > 79 ከሆነ፦
+    ጻፍ("ቢ")
+ግን ነጥብ > 69 ከሆነ፦
+    ጻፍ("ሲ")
+```
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+Only `ቢ`. 85 is more than 69 too, but the first true condition wins and the
+rest are never looked at.
+
+```ahadu
+ነጥብ = 85
+
+ነጥብ > 89 ከሆነ፦
+    ጻፍ("ኤ")
+ግን ነጥብ > 79 ከሆነ፦
+    ጻፍ("ቢ")
+ግን ነጥብ > 69 ከሆነ፦
+    ጻፍ("ሲ")
+```
+
+```ውጤት
+ቢ
+```
+
+</details>
+
+### 2. Change a program
+
+Change the `ትልቅ ሰው` / `ልጅ` program under "Two ways" so it says `ታዳጊ`
+(teenager) for ages 13 to 18. Try it with `ዕድሜ = 15`.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+```ahadu
+ዕድሜ = 15
+
+ዕድሜ > 18 ከሆነ፦
+    ጻፍ("ትልቅ ሰው")
+ግን ዕድሜ >= 13 ከሆነ፦
+    ጻፍ("ታዳጊ")
+አለበለዚያ፦
+    ጻፍ("ልጅ")
+```
+
+```ውጤት
+ታዳጊ
+```
+
+</details>
+
+### 3. Write your own
 
 Write a program that says whether a number is even or odd.
 

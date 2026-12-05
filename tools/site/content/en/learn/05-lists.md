@@ -102,7 +102,7 @@ you build a new piece of text instead.
 
 ## Walking through one
 
-`ለእያንዳንዱ` is the easy way, as lesson four showed:
+`ለእያንዳንዱ` is the easy way, as the lesson on loops showed:
 
 ```ahadu
 ዋጋዎች = [12፣ 7፣ 30፣ 5]
@@ -140,11 +140,62 @@ position, count it with a loop:
 3 አስቴር
 ```
 
-Counting a position from zero up to the length used to be the **only** way to
-read a collection, before `ለእያንዳንዱ` existed. It is still what you want when
-the position matters.
+## Exercises
 
-## Exercise
+### 1. What does it print?
+
+```ahadu fragment
+ዝ = [5፣ 10፣ 15]
+ጨምር(ዝ፣ 20)
+ጻፍ(ዝ[1]፣ ዝ[-1]፣ ርዝመት(ዝ))
+```
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+After `ጨምር` the collection is `[5፣ 10፣ 15፣ 20]`. Position 1 is the second
+item, and `-1` is the last.
+
+```ahadu
+ዝ = [5፣ 10፣ 15]
+ጨምር(ዝ፣ 20)
+ጻፍ(ዝ[1]፣ ዝ[-1]፣ ርዝመት(ዝ))
+```
+
+```ውጤት
+10 20 4
+```
+
+</details>
+
+### 2. Change a program
+
+Change the program under "When you need the position itself" so it prints
+the names from last to first.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+Start at the last position and count down until you pass 0.
+
+```ahadu
+ስሞች = ["አበበ"፣ "ከበደ"፣ "አስቴር"]
+ቦታ = ርዝመት(ስሞች) - 1
+
+ቦታ >= 0 እስከሆነ ድረስ፦
+    ጻፍ(ቦታ + 1፣ ስሞች[ቦታ])
+    ቦታ = ቦታ - 1
+```
+
+```ውጤት
+3 አስቴር
+2 ከበደ
+1 አበበ
+```
+
+</details>
+
+### 3. Write your own
 
 Find the largest number in a collection.
 

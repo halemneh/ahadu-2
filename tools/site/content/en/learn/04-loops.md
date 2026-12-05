@@ -36,8 +36,8 @@ A loop needs three things:
 
 Forgetting the third is the classic mistake. If you do, the program will not
 stop on its own. On this site and in the playground, Ahadu stops it after a
-great many steps and says so. At a terminal or in VS Code, press **Ctrl+C**
-to stop it.
+great many steps and says so, with the error `AH3018`. At a terminal or in
+VS Code, press **Ctrl+C** to stop it.
 
 ## Adding up
 
@@ -146,27 +146,88 @@ Collections get a lesson of their own next.
 - **እስከሆነ ድረስ** — when the condition is about something other than a
   collection, or when you need the position itself.
 
-## Exercise
+## Exercises
 
-Print the squares of the numbers from 1 to 5.
+### 1. What does it print?
+
+```ahadu fragment
+ቁ = 10
+
+ቁ > 0 እስከሆነ ድረስ፦
+    ጻፍ(ቁ)
+    ቁ = ቁ - 3
+```
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+`ቁ` goes 10, 7, 4, 1. Then it becomes -2, the condition is false, and the
+loop stops.
+
+```ahadu
+ቁ = 10
+
+ቁ > 0 እስከሆነ ድረስ፦
+    ጻፍ(ቁ)
+    ቁ = ቁ - 3
+```
+
+```ውጤት
+10
+7
+4
+1
+```
+
+</details>
+
+### 2. Change a program
+
+Change the "Adding up" program so it adds only the even numbers from 1 to 10.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+Put a condition inside the loop, around the line that adds.
+
+```ahadu
+ቁ = 1
+ድምር = 0
+
+ቁ <= 10 እስከሆነ ድረስ፦
+    ቁ % 2 == 0 ከሆነ፦
+        ድምር = ድምር + ቁ
+    ቁ = ቁ + 1
+
+ጻፍ("ጥንዶቹ ድምር፦"፣ ድምር)
+```
+
+```ውጤት
+ጥንዶቹ ድምር፦ 30
+```
+
+</details>
+
+### 3. Write your own
+
+Count how many times the letter `ለ` appears in `"ለምለም ለገሰ"`.
 
 <details class="answer">
 <summary>Show the answer</summary>
 
 ```ahadu
-ቁ = 1
+ቃላት = "ለምለም ለገሰ"
+ብዛት = 0
 
-ቁ <= 5 እስከሆነ ድረስ፦
-    ጻፍ(ቁ፣ "ካሬ"፣ ቁ * ቁ)
-    ቁ = ቁ + 1
+ቃላት ለእያንዳንዱ ፊደሉ፦
+    ፊደሉ == "ለ" ከሆነ፦
+        ብዛት = ብዛት + 1
+
+ጻፍ(ብዛት)
 ```
 
 ```ውጤት
-1 ካሬ 1
-2 ካሬ 4
-3 ካሬ 9
-4 ካሬ 16
-5 ካሬ 25
+3
 ```
 
 </details>

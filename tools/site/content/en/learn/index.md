@@ -1,7 +1,7 @@
 ---
 id: learn-index
 title: Lessons
-summary: From what a program is to reading errors
+summary: From what a program is to small projects of your own
 order: 1
 ---
 
