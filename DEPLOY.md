@@ -199,7 +199,16 @@ until the grammar matches the lexer.
 ## Dependencies
 
 Dependabot opens one grouped pull request a week for npm minor and patch
-updates and one a month for the pinned actions. Those merge themselves once
-CI's `check` passes, because the `main` ruleset requires it. Major updates
-come one at a time and wait for a person. The published package has no
-runtime dependencies, so all of this is tooling.
+updates and one a month for the pinned actions. `dependabot-automerge.yml`
+waits for CI on each and merges it if every job passed; a failure, or a
+major update, waits for a person. The published package has no runtime
+dependencies, so all of this is tooling.
+
+`main` has one ruleset: no force-pushes and no deletion. It does not require
+CI to pass, because a personal repository's rules cannot exempt the health
+check's keep-alive commit; pull requests are merged after CI by the people
+(and the workflow) merging them instead.
+
+Security features on the repository: Dependabot alerts and security
+updates, secret scanning with push protection, private vulnerability
+reporting (SECURITY.md), and CodeQL's default setup.
