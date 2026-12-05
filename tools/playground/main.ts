@@ -39,6 +39,8 @@ import type { Analysis, Reported } from './view.js';
 import { diagnosticAt, positionAt } from './locate.js';
 import type { EditorMetrics } from './locate.js';
 import { otherLanguage, strings } from './strings.js';
+import { reportIssueUrl } from '../site/build/contact.js';
+import { strings as siteStrings } from '../site/build/strings.js';
 import { decodeProgram } from '../shared/share.js';
 import { setUpMenu } from '../shared/menu.js';
 import { STORAGE, sectionUrl } from '../shared/nav.js';
@@ -210,6 +212,7 @@ function recall(key: string): string | null {
 function applyLanguage(): void {
   s = strings(language);
   document.documentElement.lang = language;
+  document.title = `${s.navPlayground} — ${language === 'am' ? 'አሃዱ' : 'Ahadu'}`;
 
   for (const element of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
     const key = element.dataset.i18n as keyof Strings | undefined;
@@ -234,6 +237,13 @@ function applyLanguage(): void {
     offline.dataset.saving = s.offlineSaving;
     offline.dataset.saved = s.offlineSaved;
     offline.dataset.failed = s.offlineFailed;
+  }
+
+  // "Report a problem" arrives at GitHub already saying where it came from,
+  // as on every other page — here in whichever language is chosen.
+  const report = reportIssueUrl({ strings: siteStrings(language), url: '/playground/' });
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-i18n="reportProblem"]')) {
+    link.href = report;
   }
 
   const modal = document.getElementById('contact');
@@ -279,6 +289,11 @@ function setLanguage(next: Language): void {
   language = next;
   remember(STORAGE_LANGUAGE, next);
   applyLanguage();
+  // The console's own words are set as it changes state, not from the
+  // catalogue hooks above, so they are redone here: its prompt, and the
+  // "press Run" note while nothing has run.
+  setWaiting(waiting);
+  if (session === null) consoleLog.innerHTML = `<span class="empty">${s.emptyPressRun}</span>`;
 }
 
 /** The theme in force: an explicit choice, or whatever the system asks for. */
@@ -336,6 +351,9 @@ function paintNow(): void {
 }
 
 function syncScroll(): void {
+  // Room under the gutter for the editor's horizontal scrollbar (styles.css).
+  const bar = Math.max(0, editor.offsetHeight - editor.clientHeight - 2 * editor.clientTop);
+  gutter.style.setProperty('--bar', `${bar}px`);
   backdrop.scrollTop = editor.scrollTop;
   backdrop.scrollLeft = editor.scrollLeft;
   gutter.scrollTop = editor.scrollTop;
@@ -656,7 +674,11 @@ function start(): void {
   runtimeError = null;
   refresh();
   session = newSession(editor.value);
-  pendingUndo = null;
+  // Stopped before it finished, the program itself is what ran away: drop
+  // the session, or every console entry after it would replay it first.
+  pendingUndo = (): void => {
+    session = null;
+  };
   send(true);
 }
 
@@ -928,20 +950,30 @@ function fillExamples(): void {
   examplesSelect.value = chosen;
 }
 
-examplesSelect.addEventListener('change', () => {
-  const source = programs[examplesSelect.value] ?? broken[examplesSelect.value];
-  if (source === undefined) return;
+/**
+ * Puts a different program in the editor, and forgets the last one's run:
+ * its output, its runtime error, and its console session. A session left
+ * behind would take the next answer typed into the console as an answer to
+ * the old program.
+ */
+function loadProgram(source: string): void {
   editor.value = source;
   remember(STORAGE_SOURCE, editor.value);
-  forgetLink();
-  // The last program's output and runtime error do not describe this one.
   dispose();
   runtimeError = null;
   session = null;
+  pendingUndo = null;
   setWaiting(undefined);
   consoleLog.innerHTML = `<span class="empty">${s.emptyPressRun}</span>`;
   refresh();
   updatePosition();
+}
+
+examplesSelect.addEventListener('change', () => {
+  const source = programs[examplesSelect.value] ?? broken[examplesSelect.value];
+  if (source === undefined) return;
+  loadProgram(source);
+  forgetLink();
   editor.focus();
 });
 
@@ -1078,11 +1110,7 @@ editor.value = shared ?? recall(STORAGE_SOURCE) ?? STARTER;
 window.addEventListener('hashchange', () => {
   const next = decodeProgram(window.location.hash);
   if (next === null || next === editor.value) return;
-  editor.value = next;
-  remember(STORAGE_SOURCE, editor.value);
-  runtimeError = null;
-  refresh();
-  updatePosition();
+  loadProgram(next);
 });
 showPanel('output');
 applyLanguage();

@@ -19,7 +19,7 @@ import {
   rmSync,
   statSync,
 } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as viteBuild, defineConfig } from 'vite';
 import type { Plugin } from 'vite';
@@ -112,7 +112,14 @@ function sitePlugin(): Plugin {
         }
 
         const rest = path.replace(/^\/playground\/?/, '');
-        const file = join(playgroundPages, rest === '' ? 'index.html' : rest);
+        const file = resolve(playgroundPages, rest === '' ? 'index.html' : rest);
+        // Inside the playground's build and nowhere else: this runs before
+        // Vite's own file-system guard, so `/playground/../../etc/hosts`
+        // would otherwise have been served from anywhere on the disk.
+        if (!file.startsWith(playgroundPages + sep)) {
+          next();
+          return;
+        }
         if (!existsSync(file) || statSync(file).isDirectory()) {
           next();
           return;

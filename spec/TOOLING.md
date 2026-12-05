@@ -112,8 +112,11 @@ consume it — for every diagnostic, including a lexer or parser error that
 stops `run`, `ast` or a bare file before anything runs. `severity` is always
 `"error"`; there are no warnings in 2.0.
 
-Exit codes: `0` success · `1` diagnostics reported · `2` could not read input
-· `70` the CLI itself failed unexpectedly.
+Exit codes: `0` success · `1` diagnostics reported · `2` could not read input,
+or was given an option it does not know · `70` the CLI itself failed
+unexpectedly. Options: `--json`, `--no-color`, `--seed=<n>`, `--version`,
+`--help`; any other `--` word is refused rather than ignored, and options
+with no command start the REPL.
 
 An unexpected failure — in a stage or in the CLI around it — is reported as
 `AH9001` in Amharic, asking the reader to report it, never as a JavaScript
@@ -576,6 +579,12 @@ and runs on VS Code's own executable.
   separately installed `ahadu` through a shell instead; if that command is
   missing, the extension says so rather than leaving a terminal to say
   "command not found".
+- `ahadu.cliPath` names a program to run, so only the person using VS Code
+  may set it: its scope is `machine`, which a workspace's settings cannot
+  override, and in Restricted Mode it is ignored (`untrustedWorkspaces`:
+  `limited`). The built-in interpreter has no file or network access, so it
+  runs in Restricted Mode too. The file's path is quoted for the terminal's
+  shell, and single quotes for PowerShell, whose double quotes expand `$(…)`.
 
 A language server — the lexer's and parser's diagnostics as you type, and the
 playground's suggestions (§2.2.1) in any editor — is the next step, and would

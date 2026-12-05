@@ -49,7 +49,6 @@ function setUpTheme(): void {
     button.setAttribute('aria-pressed', String(dark));
   };
   reflect();
-  button.addEventListener('click', reflect);
 
   button.addEventListener('click', () => {
     const root = document.documentElement;
@@ -59,6 +58,9 @@ function setUpTheme(): void {
         : root.dataset.theme === 'dark';
     const next = dark ? 'light' : 'dark';
     root.dataset.theme = next;
+    // After the switch, not before: reflecting first announced the theme
+    // being left, so a screen reader heard "on" for light and "off" for dark.
+    reflect();
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {

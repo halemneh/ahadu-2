@@ -2,7 +2,7 @@
   "name": "ahaducode",
   "displayName": "AhaduCode (አሃዱ)",
   "description": "Run, colour and edit Ahadu, the Amharic programming language — with the interpreter built in, so nothing else needs installing.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "ahadu",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -14,6 +14,15 @@
   },
   "bugs": {
     "url": "https://github.com/halemneh/ahadu-2/issues"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode, programs run on the Ahadu built into this extension, never on a command named by the ahadu.cliPath setting.",
+      "restrictedConfigurations": [
+        "ahadu.cliPath"
+      ]
+    }
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -97,6 +106,7 @@
         "ahadu.cliPath": {
           "type": "string",
           "default": "",
+          "scope": "machine",
           "markdownDescription": "Leave empty to use the Ahadu built into this extension — nothing to install. Set it to an `ahadu` command (from `npm install -g @halemneh/ahadu`) to run that one instead."
         }
       }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2
+
+- **Ahadu: Cli Path** can now be set only in your own settings, not by a
+  workspace's `.vscode/settings.json`, and it is ignored in Restricted
+  Mode. A folder you open can no longer choose which program ▶ runs.
+- With a custom command, a file's path is quoted for your terminal's shell:
+  PowerShell no longer expands `$(…)` in a file name.
+- On Windows, a custom command that is not installed is reported as missing
+  instead of failing in the terminal.
+
 ## 0.2.1
 
 **Open REPL** and programs that ask for input (`አንብብ`) now wait for you to

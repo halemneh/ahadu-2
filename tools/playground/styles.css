@@ -260,7 +260,13 @@ button:focus-visible {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--gutter-w);
-  padding: 0.9rem 0.6rem 0.9rem 0;
+  /*
+   * \`--bar\` is the height of the editor's horizontal scrollbar, when a long
+   * line gives it one (set in main.ts). The gutter has no scrollbar of its
+   * own, so without the extra room it could scroll that much less than the
+   * editor, and the last numbers sat up to a row away from their lines.
+   */
+  padding: 0.9rem 0.6rem calc(0.9rem + var(--bar, 0px)) 0;
   overflow: hidden;
   text-align: right;
   color: var(--gutter);
@@ -732,7 +738,7 @@ button:focus-visible {
   }
 
   .gutter {
-    padding: 0.7rem 0.45rem 0.7rem 0;
+    padding: 0.7rem 0.45rem calc(0.7rem + var(--bar, 0px)) 0;
   }
 
   /*

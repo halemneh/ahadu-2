@@ -23,7 +23,7 @@
 const vscode = require('vscode');
 const { execFile } = require('node:child_process');
 const { existsSync } = require('node:fs');
-const { join } = require('node:path');
+const { isAbsolute, join } = require('node:path');
 
 const INSTALL = 'npm install -g @halemneh/ahadu';
 const TERMINAL = 'Ahadu';
@@ -36,18 +36,43 @@ function customCli() {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
-/** Whether a command exists, checked by asking it for its usage. */
+/**
+ * Whether a command exists.
+ *
+ * A path is looked for on disk. A bare name is looked up the way the
+ * terminal will find it: with `where` on Windows, because asking the
+ * command itself needs a shell there, and through a shell a missing command
+ * never reports ENOENT, so the "not found" message could not appear.
+ * Elsewhere the command is asked for its usage.
+ */
 function cliWorks(command) {
+  if (isAbsolute(command)) return Promise.resolve(existsSync(command));
   return new Promise((resolve) => {
-    execFile(command, ['--help'], { timeout: 5000, shell: process.platform === 'win32' }, (error) => {
+    if (process.platform === 'win32') {
+      execFile('where', [command], { timeout: 5000 }, (error) => resolve(error === null));
+      return;
+    }
+    execFile(command, ['--help'], { timeout: 5000 }, (error) => {
       resolve(error === null || error.code !== 'ENOENT');
     });
   });
 }
 
-/** A path quoted for the shell a terminal runs — only for a custom command. */
+/**
+ * A path quoted for the shell the terminal will run. This is only for a
+ * custom command: the built-in interpreter gets the path as an argument,
+ * and no shell sees it.
+ *
+ * Quoted for that shell in particular. PowerShell, Windows' default,
+ * expands `$(…)` inside double quotes, so a file with one in its name would
+ * have run it; PowerShell's single quotes are literal. cmd.exe has only
+ * double quotes.
+ */
 function quote(path) {
-  return process.platform === 'win32' ? `"${path}"` : `'${path.replace(/'/g, "'\\''")}'`;
+  const shell = (vscode.env.shell || '').toLowerCase();
+  if (/(pwsh|powershell)(\.exe)?$/.test(shell)) return `'${path.replace(/'/g, "''")}'`;
+  if (process.platform === 'win32' && /cmd(\.exe)?$/.test(shell)) return `"${path}"`;
+  return `'${path.replace(/'/g, "'\\''")}'`;
 }
 
 /**

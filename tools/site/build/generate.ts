@@ -164,6 +164,7 @@ export function generate(options: GenerateOptions): GenerateResult {
       sidebar: '',
       prev: null,
       next: null,
+      notFound: true,
     }),
     'utf8',
   );
