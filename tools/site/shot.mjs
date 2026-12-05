@@ -8,7 +8,7 @@
 
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -23,9 +23,16 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
 };
 
+// Inside the built site and nowhere else, and on this machine only — as
+// cvd.mjs and audit.mjs do. `join` resolves `..`, so without the check a
+// request could read any file the user can.
 const server = createServer((req, res) => {
-  let path = join(root, decodeURIComponent((req.url ?? '/').split('?')[0]));
-  if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html');
+  const asked = resolve(root, `.${decodeURIComponent((req.url ?? '/').split('?')[0])}`);
+  if (asked !== root && !asked.startsWith(root + sep)) {
+    res.writeHead(403).end('outside the site');
+    return;
+  }
+  const path = existsSync(asked) && statSync(asked).isDirectory() ? join(asked, 'index.html') : asked;
   if (!existsSync(path)) {
     res.writeHead(404).end('not found');
     return;
@@ -34,7 +41,7 @@ const server = createServer((req, res) => {
   createReadStream(path).pipe(res);
 });
 
-await new Promise((done) => server.listen(5180, done));
+await new Promise((done) => server.listen(5180, '127.0.0.1', done));
 const base = 'http://localhost:5180';
 const browser = await chromium.launch({ channel: 'chrome' });
 

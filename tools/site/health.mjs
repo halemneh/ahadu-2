@@ -181,7 +181,8 @@ export function links(html, pageUrl) {
  * @returns {string}
  */
 function decodeEntities(value) {
-  return value.replace(/&amp;/g, '&').replace(/&#38;/g, '&');
+  // One pass, so `&amp;#38;` becomes `&#38;` as written, not `&`.
+  return value.replace(/&(?:amp|#38);/g, '&');
 }
 
 /**
