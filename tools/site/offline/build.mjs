@@ -47,7 +47,7 @@ function walk(dir) {
 /** The URL a file is requested at: `/en/learn/` for `en/learn/index.html`. */
 export function urlOf(relativePath) {
   // Either separator: the path comes from the file system, and on Windows
-  // that writes `en\\index.html`, while a URL is always `/`.
+  // that writes `en\index.html`, while a URL is always `/`.
   const segments = relativePath.split(/[\\/]/).filter((s) => s !== '');
   const last = segments[segments.length - 1];
   const encoded = segments.map((s) => encodeURIComponent(s));
