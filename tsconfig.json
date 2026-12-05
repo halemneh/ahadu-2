@@ -18,7 +18,11 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // Named, because TypeScript 6 no longer loads every installed @types
+    // package by itself. Only the CLI may use Node; the lexer, parser and
+    // interpreter must not (CLAUDE.md).
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"]
 }
