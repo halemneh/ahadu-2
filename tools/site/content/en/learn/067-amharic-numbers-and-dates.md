@@ -5,12 +5,13 @@ summary: ወደ_ግዕዝ, ዛሬ, and the thirteen months
 order: 67
 ---
 
-Two things Ahadu can do that no other programming language can.
+Ahadu can write numbers in Ge'ez numerals, and it knows the Ethiopian
+calendar.
 
 ## Writing Ge'ez numerals
 
-You have been able to *type* Amharic numerals since lesson two — `፳፩` is a
-perfectly good `21`. `ወደ_ግዕዝ` goes the other way:
+You can type Ge'ez numerals straight into a program: `፳፩` is the number 21.
+`ወደ_ግዕዝ` goes the other way:
 
 ```ahadu
 ጻፍ(ወደ_ግዕዝ(1)፣ ወደ_ግዕዝ(7)፣ ወደ_ግዕዝ(10)፣ ወደ_ግዕዝ(100))
@@ -20,7 +21,9 @@ perfectly good `21`. `ወደ_ግዕዝ` goes the other way:
 ፩ ፯ ፲ ፻
 ```
 
-The system is additive rather than positional: `፫፻፳፩` is 3×100 + 20 + 1.
+Ge'ez numerals are not place-value. There is a symbol for each of 1 to 9, one
+for each of 10 to 90, and `፻` for a hundred: `፫፻፳፩` is three hundred
+(`፫፻`), twenty (`፳`) and one (`፩`) — 321.
 
 ```ahadu
 ጻፍ(ወደ_ግዕዝ(2017))
@@ -40,11 +43,10 @@ The system is additive rather than positional: `፫፻፳፩` is 3×100 + 20 + 1
 ጻፍ(ወደ_ግዕዝ(0))
 ```
 
-Ge'ez numerals are built from symbols that each carry a value, added
-together. Nothing stands for *none*, so zero has no spelling — the numerals
-begin at `፩`. That is a fact about the writing system, not a gap in Ahadu,
-and the error says so rather than pretending otherwise. Negative numbers and
-fractions have no spelling either.
+Ge'ez numerals are built from symbols that each carry a value. Nothing stands
+for *none*, so zero has no spelling — the numerals begin at `፩`. That is a
+fact about the writing system, not a gap in Ahadu, and the error says so.
+Negative numbers and fractions have no spelling either.
 
 ## The Ethiopian calendar
 
@@ -81,10 +83,7 @@ five — or six, every fourth year.
 ጻፍ(ወር_መጠሪያ(ቀኑ[1]) + " " + ወደ_ግዕዝ(ቀኑ[2]) + " ቀን " + ወደ_ግዕዝ(ቀኑ[0]))
 ```
 
-This page deliberately does not promise you an answer for that one. Press Run
-— a page that claimed today's date would be wrong tomorrow. (For the same
-reason as the seed in the last lesson, `ዛሬ` reads a fixed instant when the
-site builds, and the real clock in the playground.)
+This one has no fixed output: it shows today's date, so it changes every day.
 
 A date is just a collection of three numbers, so everything you already know
 works on it. `ቀኑ[1]` is the month because positions start at 0.
@@ -133,25 +132,84 @@ A date that does not exist is an error rather than a guess:
 ጻፍ(ከግሪጎሪ(2024፣ 2፣ 31))
 ```
 
-## Exercise
+## Exercises
 
-Print today's date as a full sentence in Amharic, with the day and year in
+### 1. What does it print?
+
+```ahadu fragment
+ጻፍ(ወደ_ግዕዝ(25)፣ ወደ_ቁጥር("፻፲"))
+```
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+25 is twenty (`፳`) and five (`፭`). `፻፲` is a hundred and ten.
+
+```ahadu
+ጻፍ(ወደ_ግዕዝ(25)፣ ወደ_ቁጥር("፻፲"))
+```
+
+```ውጤት
+፳፭ 110
+```
+
+</details>
+
+### 2. Change a program
+
+Change the program that lists the months so it writes how many days each
+month has. Use 5 for ጳጉሜ.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+```ahadu
+ወር = 1
+ወር <= 13 እስከሆነ ድረስ፦
+    ወር < 13 ከሆነ፦
+        ጻፍ(ወር_መጠሪያ(ወር)፣ 30)
+    አለበለዚያ፦
+        ጻፍ(ወር_መጠሪያ(ወር)፣ 5)
+    ወር = ወር + 1
+```
+
+```ውጤት
+መስከረም 30
+ጥቅምት 30
+ኅዳር 30
+ታኅሣሥ 30
+ጥር 30
+የካቲት 30
+መጋቢት 30
+ሚያዝያ 30
+ግንቦት 30
+ሰኔ 30
+ሐምሌ 30
+ነሐሴ 30
+ጳጉሜ 5
+```
+
+</details>
+
+### 3. Write your own
+
+Someone was born on 15 May 2010 in the Gregorian calendar. Write their
+birthday as a sentence in the Ethiopian calendar, with the day and year in
 Ge'ez numerals.
 
 <details class="answer">
 <summary>Show the answer</summary>
 
 ```ahadu
-ቀኑ = ከግሪጎሪ(2024፣ 9፣ 11)
+ቀኑ = ከግሪጎሪ(2010፣ 5፣ 15)
 
-ጻፍ("ዛሬ " + ወር_መጠሪያ(ቀኑ[1]) + " " + ወደ_ግዕዝ(ቀኑ[2]) + " ቀን " + ወደ_ግዕዝ(ቀኑ[0]) + " ዓ.ም. ነው።")
+ጻፍ("የተወለድኩት " + ወር_መጠሪያ(ቀኑ[1]) + " " + ወደ_ግዕዝ(ቀኑ[2]) + " ቀን " + ወደ_ግዕዝ(ቀኑ[0]) + " ዓ.ም. ነው።")
 ```
 
 ```ውጤት
-ዛሬ መስከረም ፩ ቀን ፳፻፲፯ ዓ.ም. ነው።
+የተወለድኩት ግንቦት ፯ ቀን ፳፻፪ ዓ.ም. ነው።
 ```
 
-The answer uses `ከግሪጎሪ` with a fixed date so the page can check it. Swap in
-`ዛሬ()` and run it yourself.
+Put your own birthday in the first line and run it.
 
 </details>
