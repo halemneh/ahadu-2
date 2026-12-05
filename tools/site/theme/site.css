@@ -458,6 +458,23 @@ pre code {
   font: inherit;
 }
 
+/*
+ * A plain code block — a shell command in the lesson on running Ahadu at a
+ * terminal. Not a snippet: nothing runs it. Styled like one, so it reads as
+ * code, and it scrolls sideways rather than pushing a phone's page wider.
+ */
+.doc pre:not([class]) {
+  margin: 0 0 1.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--surface-1);
+  font-family: var(--code);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+
 .snip-backdrop {
   color: var(--ink);
   pointer-events: none;
