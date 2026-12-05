@@ -580,7 +580,8 @@ pre code {
   display: none;
 }
 
-.snip-out-bad {
+/* The error a snippet stopped on, after whatever it printed first. */
+.snip-err {
   color: var(--bad);
 }
 

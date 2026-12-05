@@ -126,6 +126,16 @@ the original error, for whoever is fixing it.
 be interleaved with diagnostics on the same stream, so `ahadu run x.ahadu > out`
 captures exactly what the program printed.
 
+All of it, however it is read: output still on its way into a pipe when the
+program ends is delivered before the CLI exits, not dropped. A reader that
+stops early (`ahadu x.ahadu | head`) ends the run quietly, without an error.
+
+`አንብብ` and the REPL wait for the reader. Input that has not been typed yet is
+not the end of input; only a closed stream is, and then `አንብብ` returns `""`
+and the REPL ends. The CLI never creates Node's `process.stdin` stream, whose
+creation makes a terminal non-blocking, and retries a read that finds
+nothing yet.
+
 ### 1.5 Performance budget
 
 On a 1,000-line program: lexing under 50 ms, parsing under 100 ms. The budget

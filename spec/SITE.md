@@ -131,6 +131,12 @@ underneath, and the editor is the snippet itself, so the reader can change it
 in place. It runs in a worker with a step budget, by the same `evaluate.ts` the
 playground uses.
 
+The output shows everything the program printed. When it stops on an error,
+the error follows that output, marked in the error colour. It does not
+replace the output: what a program printed before failing is how a learner
+finds where it went wrong. The build renders an `error=` snippet the same
+way.
+
 Each also opens in the full playground, carrying its code in the URL fragment,
 for anyone who wants the token and tree panels. The fragment rather than a
 query string: a fragment is never sent to a server, and the playground's

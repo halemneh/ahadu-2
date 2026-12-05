@@ -95,7 +95,10 @@ export function parseInfo(info: string): {
 
 /** What running a snippet produced, for rendering beneath it. */
 export interface SnippetResult {
+  /** What the program printed — before an error, too. */
   readonly output: string;
+  /** The diagnostics it stopped on, formatted; empty when it ran cleanly. */
+  readonly error: string;
   readonly failed: boolean;
 }
 
@@ -106,7 +109,7 @@ export interface SnippetResult {
  * without hunting: the message carries the snippet's own text.
  */
 export function verify(snippet: Snippet, where: string): SnippetResult {
-  if (snippet.kind === 'fragment') return { output: '', failed: false };
+  if (snippet.kind === 'fragment') return { output: '', error: '', failed: false };
   if (snippet.varies === true && snippet.expectedOutput !== null) {
     throw new Error(`${where}: a \`varies\` snippet cannot also state its output`);
   }
@@ -148,7 +151,11 @@ export function verify(snippet: Snippet, where: string): SnippetResult {
         }`,
       );
     }
-    return { output: reply.diagnostics.map((d) => formatDiagnostic(d)).join('\n'), failed: true };
+    return {
+      output: reply.output,
+      error: reply.diagnostics.map((d) => formatDiagnostic(d)).join('\n'),
+      failed: true,
+    };
   }
 
   if (failed) {
@@ -172,7 +179,7 @@ export function verify(snippet: Snippet, where: string): SnippetResult {
     );
   }
 
-  return { output: reply.output, failed: false };
+  return { output: reply.output, error: '', failed: false };
 }
 
 function indent(text: string, by = 2): string {

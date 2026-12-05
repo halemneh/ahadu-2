@@ -486,7 +486,7 @@ export const FN_ENTRIES: readonly FnEntry[] = [
     gives: { am: 'ስብስብ', en: 'ስብስብ' },
     givesAm: '[ዓመት፣ ወር፣ ቀን] በኢትዮጵያ አቆጣጠር',
     givesEn: '[year, month, day] in the Ethiopian calendar',
-    am: 'የኢትዮጵያው ዓመት ከግሪጎሪው በሰባት ወይም በስምንት ወደኋላ ነው፤ ይህም ከመስከረም 1 በየትኛው ጎን እንደሆንክ ይወሰናል። የሌለ ቀን — የካቲት 31 ያህል — ግምት አይሆንም፤ AH3022 ነው።',
+    am: 'የኢትዮጵያው ዓመት ከግሪጎሪው በሰባት ወይም በስምንት ወደኋላ ነው፤ ይህም ከመስከረም 1 በየትኛው ጎን እንደሆንክ ይወሰናል። የሌለ ቀን — ፌብሩዋሪ 31 ያህል — ግምት አይሆንም፤ AH3022 ነው።',
     en: 'The Ethiopian year runs seven or eight behind the Gregorian one, depending on which side of መስከረም 1 the date falls. A date that does not exist, such as 31 February, is refused rather than guessed: AH3022.',
     eg: 'ጻፍ(ከግሪጎሪ(2024፣ 9፣ 11))',
     out: '[2017፣ 1፣ 1]',

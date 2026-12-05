@@ -34,7 +34,7 @@ The system is additive rather than positional: `፫፻፳፩` is 3×100 + 20 + 1
 
 `ወደ_ቁጥር` and `ወደ_ግዕዝ` are each other's opposite, so one undoes the other.
 
-### There is no ፼ for zero
+### There is no Ge'ez numeral for zero
 
 ```ahadu error=AH3021
 ጻፍ(ወደ_ግዕዝ(0))

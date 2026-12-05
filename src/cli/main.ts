@@ -11,7 +11,6 @@
  */
 
 import { readFileSync, readSync } from 'node:fs';
-import process, { argv, exit, stderr, stdin, stdout } from 'node:process';
 import type { Diagnostic } from '../diagnostics.js';
 import { AH9001, MESSAGES, internalCause } from '../diagnostics.js';
 import { tokenize } from '../lexer/index.js';
@@ -26,6 +25,18 @@ import { colorEnabled, palette } from './color.js';
 import type { Palette } from './color.js';
 import { renderDiagnostic } from './report.js';
 import { runRepl } from './repl.js';
+
+/*
+ * The global `process`, never `import … from 'node:process'`.
+ *
+ * Importing that module as an ES module reads every property of `process`
+ * to build its exports — `process.stdin` included — and creating stdin
+ * switches a terminal's file descriptor 0 to non-blocking mode. A
+ * synchronous read then fails at once with EAGAIN instead of waiting for
+ * the reader to type, so the REPL exited at its first prompt and `አንብብ`
+ * read nothing. Nothing here touches `process.stdin`, for the same reason.
+ */
+const { stdout, stderr } = process;
 
 const USAGE = `አሃዱ — Ahadu 2.0
 
@@ -183,6 +194,9 @@ function cmdCheck(source: string, flags: Flags): number {
  * into three replacement characters, which is to say it would make the REPL
  * unusable for the language it is a REPL for.
  */
+/** Something to wait on while standard input has nothing yet (see readLineSync). */
+const PAUSE = new Int32Array(new SharedArrayBuffer(4));
+
 function readLineSync(): string | null {
   const byte = Buffer.alloc(1);
   const bytes: number[] = [];
@@ -193,7 +207,15 @@ function readLineSync(): string | null {
     let read = 0;
     try {
       read = readSync(0, byte, 0, 1, null);
-    } catch {
+    } catch (error) {
+      // Standard input can still be non-blocking — whatever started this
+      // process may have made it so — and then a read before anything is
+      // typed fails with EAGAIN. That means "not yet", not "no more": wait
+      // a moment and ask again, rather than treating it as the end of input.
+      if ((error as NodeJS.ErrnoException).code === 'EAGAIN') {
+        Atomics.wait(PAUSE, 0, 0, 20);
+        continue;
+      }
       break;
     }
     if (read === 0) break;
@@ -269,8 +291,6 @@ function cmdRepl(flags: Flags): number {
   // Raw mode is deliberately not used: the REPL reads whole lines, so the
   // terminal's own editing and history are better than anything reimplemented
   // here would be.
-  if (stdin.isTTY === true) stdin.resume();
-
   return runRepl(
     {
       write: (text) => {
@@ -365,8 +385,24 @@ function main(args: string[]): number {
  * a JavaScript stack trace — only an Amharic message asking them to report
  * it. `AHADU_DEBUG=1` shows what it hid.
  */
+/*
+ * The exit code is set, not passed to `process.exit()`: exiting at once
+ * drops whatever output is still on its way into a pipe, which on macOS and
+ * Windows is written asynchronously. A program printing 200,000 lines into
+ * a slow reader delivered fewer than 2,000 of them. Setting the code lets
+ * Node finish writing and then exit with it.
+ *
+ * A reader that stops early — `ahadu program.ahadu | head` — closes the
+ * pipe under the remaining writes. That is not an error in the program, so
+ * it ends quietly instead of with a stack trace.
+ */
+stdout.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EPIPE') process.exit(process.exitCode ?? 0);
+  throw error;
+});
+
 try {
-  exit(main(argv.slice(2)));
+  process.exitCode = main(process.argv.slice(2));
 } catch (thrown) {
   stderr.write(`[${AH9001}] ${MESSAGES[AH9001] ?? ''}\n`);
   if (process.env.AHADU_DEBUG === '1') {
@@ -374,5 +410,5 @@ try {
       `${thrown instanceof Error ? (thrown.stack ?? thrown.message) : String(thrown)}\n`,
     );
   }
-  exit(70);
+  process.exitCode = 70;
 }

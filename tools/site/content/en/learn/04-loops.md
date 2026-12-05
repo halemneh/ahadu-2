@@ -35,8 +35,9 @@ A loop needs three things:
 3. **A change** — `ቆጣሪ = ቆጣሪ + 1`; without it the loop never ends
 
 Forgetting the third is the classic mistake. If you do, the program will not
-stop on its own — but Ahadu stops it after a great many steps and says so,
-rather than hanging.
+stop on its own. On this site and in the playground, Ahadu stops it after a
+great many steps and says so. At a terminal or in VS Code, press **Ctrl+C**
+to stop it.
 
 ## Adding up
 

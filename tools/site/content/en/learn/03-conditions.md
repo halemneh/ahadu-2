@@ -97,7 +97,7 @@ looked at.
 
 ## Joining conditions
 
-`እና` (and), `ወይም` (or) and `አይደለም` (not) combine conditions.
+`እና` (and), `ወይም` (or) and `ተቃርኖ` (not) combine conditions.
 
 ```ahadu
 ዕድሜ = 25
@@ -109,6 +109,20 @@ looked at.
 
 ```ውጤት
 ብድር ይፈቀዳል
+```
+
+`ተቃርኖ` turns a condition around: true (`እውነት`) becomes false (`ሃሰት`), and
+false becomes true. `!` means the same.
+
+```ahadu
+ሥራ = ሃሰት
+
+ተቃርኖ ሥራ ከሆነ፦
+    ጻፍ("ሥራ ይፈልጉ")
+```
+
+```ውጤት
+ሥራ ይፈልጉ
 ```
 
 ## Indentation counts

@@ -9,7 +9,7 @@
  * (see `spec/TOOLING.md`).
  */
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.0.1';
 
 export { tokenize } from './lexer/index.js';
 export type { KeywordType, LexResult, Token, TokenType } from './lexer/index.js';

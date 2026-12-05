@@ -6,7 +6,9 @@
  * all — the de facto convention — and off when `--no-color` is passed.
  */
 
-import { env } from 'node:process';
+// The global `process`, not an import from 'node:process': importing that
+// module creates `process.stdin`, which breaks reading from a terminal
+// (see the note in main.ts).
 
 export interface Palette {
   readonly error: (text: string) => string;
@@ -50,7 +52,7 @@ export interface MaybeTty {
  */
 export function colorEnabled(stream: MaybeTty, requested = true): boolean {
   if (!requested) return false;
-  if (env.NO_COLOR !== undefined) return false;
+  if (process.env.NO_COLOR !== undefined) return false;
   return stream.isTTY === true;
 }
 

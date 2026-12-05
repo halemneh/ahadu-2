@@ -1,6 +1,6 @@
 {
   "name": "@halemneh/ahadu",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Ahadu 2.0 — an Amharic programming language: lexer, parser, and interpreter for Ge'ez-script source code",
   "type": "module",
   "license": "MIT",
