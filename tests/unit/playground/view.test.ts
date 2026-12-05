@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
   analyse,
   astRowsHtml,
+  codeHtml,
   diagnosticHtml,
   diagnosticsHtml,
   escapeHtml,
@@ -18,6 +19,7 @@ import {
   snippetOutputHtml,
   statusOf,
   tokenRowsHtml,
+  transcriptHtml,
 } from '../../../tools/playground/view.js';
 import { diagnostic } from '../../../src/diagnostics.js';
 import { highlight, highlightLine } from '../../../tools/playground/highlight.js';
@@ -223,7 +225,8 @@ describe('the output panel (§2.1)', () => {
       am,
     );
     expect(html).toContain('አንድ');
-    expect(html).toContain('[AH3003]');
+    // The code is a link to the reference, still inside its brackets.
+    expect(html).toContain('[<a href="/am/ማጣቀሻ/#AH3003" class="code">AH3003</a>]');
   });
 
   it('escapes program output rather than letting it become markup', () => {
@@ -367,5 +370,72 @@ describe('a lesson snippet’s output box (SITE.md §4.2)', () => {
 
   it('shows the error alone when nothing was printed first', () => {
     expect(snippetOutputHtml('', 'e')).toBe('<code><span class="snip-err">e</span></code>');
+  });
+});
+
+describe('an error code links to its entry in the reference (SITE.md §5)', () => {
+  const en = strings('en');
+
+  it('in the reader’s language, at the Amharic path for Amharic', () => {
+    expect(codeHtml('AH3001', 'am')).toBe('<a href="/am/ማጣቀሻ/#AH3001" class="code">AH3001</a>');
+    expect(codeHtml('AH3001', 'en')).toBe(
+      '<a href="/en/reference/#AH3001" class="code">AH3001</a>',
+    );
+  });
+
+  it('leaves a code the reference does not know as plain, escaped text', () => {
+    expect(codeHtml('AH0000', 'en')).toBe('<span class="code">AH0000</span>');
+    expect(codeHtml('<b>', 'en')).toBe('<span class="code">&lt;b&gt;</span>');
+  });
+
+  it('in the errors panel', () => {
+    const d = diagnostic('AH3003', 'runtime', 1, 1, 1, 'በዘሮ ማካፈል አይቻልም።');
+    expect(diagnosticHtml({ source: 'ሀ', strings: am }, { diagnostic: d })).toContain(
+      '<a href="/am/ማጣቀሻ/#AH3003" class="code">AH3003</a>',
+    );
+    expect(diagnosticHtml({ source: 'ሀ', strings: en }, { diagnostic: d })).toContain(
+      '<a href="/en/reference/#AH3003" class="code">AH3003</a>',
+    );
+  });
+
+  it('in the console, inside its brackets, with the message still escaped', () => {
+    const html = transcriptHtml(
+      {
+        transcript: [
+          {
+            kind: 'error',
+            diagnostic: diagnostic('AH3001', 'runtime', 1, 1, 1, '<ሀ>'),
+            frames: [],
+          },
+        ],
+        waiting: null,
+        truncated: false,
+        programDiagnostics: [],
+        programFrames: [],
+      },
+      en,
+    );
+    expect(html).toContain('[<a href="/en/reference/#AH3001" class="code">AH3001</a>] &lt;ሀ&gt;');
+  });
+
+  it('in a lesson snippet’s output, when the page says which language it is in', () => {
+    expect(snippetOutputHtml('', '[AH3001] <x>: መስመር 1 ላይ', 'am')).toBe(
+      '<code><span class="snip-err">[<a href="/am/ማጣቀሻ/#AH3001" class="code">AH3001</a>] &lt;x&gt;: መስመር 1 ላይ</span></code>',
+    );
+  });
+
+  it('on every line of a snippet’s error, not just the first', () => {
+    const html = snippetOutputHtml('', '[AH1001] ሀ\n[AH1002] ለ', 'en');
+    expect(html).toContain('#AH1001');
+    expect(html).toContain('#AH1002');
+  });
+
+  it('but only for a known code at the start of a line', () => {
+    // A code quoted inside a message is text, and so is one the reference
+    // has no entry for.
+    expect(snippetOutputHtml('', '[AH3001] "[AH3002]"', 'en')).not.toContain('#AH3002');
+    expect(snippetOutputHtml('', '[AH0000] x', 'en')).toBe(
+      '<code><span class="snip-err">[AH0000] x</span></code>',
+    );
   });
 });

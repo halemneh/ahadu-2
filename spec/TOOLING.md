@@ -261,6 +261,15 @@ have none.
   plain-text stream has to say it, and a styled panel does not need the
   brackets. The invariant is the same either way — the code is always shown.
 
+  The code is a link — here, and in the console's `[AH3003]` — to that
+  code's entry in the site's reference (`/am/ማጣቀሻ/#AH3003`, or the English
+  page when the playground is in English), which says in plain words what
+  it means, shows a program that raises it, and how to fix it (SITE.md §5).
+  The message is the interpreter's and stays as it is; the explanation a
+  beginner needs lives in one place, in both languages, rather than in a
+  second catalogue here. A link is followed in the same tab: the draft is
+  kept (§2.2), so Back returns to the program.
+
 - Two toggles: **theme** (light and dark, following the system until someone
   chooses, then remembering the choice) and **language**, which switches the
   page's own text between Amharic and English.

@@ -465,6 +465,36 @@ button:focus-visible {
   letter-spacing: 0.02em;
 }
 
+/*
+ * A code is a link to its entry in the reference, which says what it means
+ * and how to fix it (SITE.md §5). It keeps the colour it would have had as
+ * text — the error colour in the errors panel, the line's own colour in the
+ * output and the console — and the underline is what says it is a link, so
+ * colour is not the only cue.
+ */
+a.code {
+  display: inline-block;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.diag a.code {
+  color: var(--bad);
+}
+
+a.code:hover {
+  text-decoration-thickness: 2px;
+}
+
+a.code:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 .diag-message {
   color: var(--ink);
 }

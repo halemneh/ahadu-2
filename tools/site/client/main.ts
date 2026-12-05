@@ -148,7 +148,12 @@ function runSnippet(snippet: HTMLElement, source: string): void {
   out.hidden = false;
   // No longer the build's verified output, so the page stops claiming it is.
   snippet.classList.add('snip-ran');
-  out.innerHTML = snippetOutputHtml(printed, error);
+  // The code in the error links to the reference, in the page's language.
+  out.innerHTML = snippetOutputHtml(
+    printed,
+    error,
+    document.documentElement.lang === 'en' ? 'en' : 'am',
+  );
 }
 
 function setUpSnippet(snippet: HTMLElement): void {

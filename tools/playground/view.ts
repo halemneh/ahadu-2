@@ -11,8 +11,11 @@ import type { Token } from '../../src/lexer/index.js';
 import { outlineAst, parse } from '../../src/parser/index.js';
 import type { AstRow } from '../../src/parser/index.js';
 import { codePoints } from '../../src/interpreter/values.js';
+import { MESSAGES } from '../../src/diagnostics.js';
 import type { Diagnostic } from '../../src/diagnostics.js';
 import type { Frame } from '../../src/interpreter/index.js';
+import { errorUrl } from '../shared/nav.js';
+import type { Language } from '../shared/nav.js';
 import type { RunReply } from './evaluate.js';
 import type { SessionReply } from './session.js';
 import type { Strings } from './strings.js';
@@ -25,10 +28,20 @@ export interface Analysis {
 }
 
 /**
- * Escapes text for HTML — including `"`, because the site build puts this
- * in attributes too (a meta description, a snippet's `data-input`), where an
- * unescaped quote would end the attribute early and cut the value short.
+ * A diagnostic's code, as a link to where the reference explains it
+ * (SITE.md §5) — in the reader's language, so an Amharic reader lands on
+ * the Amharic page.
+ *
+ * Only a code the reference has an entry for is linked; anything else stays
+ * plain text, because a link that lands nowhere in particular is worse than
+ * none. The code is escaped even so: it arrives from a worker's message.
  */
+export function codeHtml(code: string, language: Language): string {
+  const text = escapeHtml(code);
+  if (!Object.hasOwn(MESSAGES, code)) return `<span class="code">${text}</span>`;
+  return `<a href="${escapeHtml(errorUrl(language, code))}" class="code">${text}</a>`;
+}
+
 /**
  * A lesson snippet's output box: what the program printed, then — when it
  * stopped on an error — the error, marked so it can be told apart
@@ -37,13 +50,29 @@ export interface Analysis {
  * The printed part is kept. Showing only the error threw away everything a
  * program wrote before it failed, which is exactly what a learner adds
  * `ጻፍ` lines to see.
+ *
+ * Given a language, the `[AHxxxx]` that starts each line of the error links
+ * to that code's entry in the reference. The error is escaped first; only a
+ * bracketed code at the start of a line — the shape `formatDiagnostic`
+ * writes — is turned into a link, and only for a code the reference knows.
  */
-export function snippetOutputHtml(printed: string, error: string): string {
+export function snippetOutputHtml(printed: string, error: string, language?: Language): string {
   if (error === '') return `<code>${escapeHtml(printed)}</code>`;
   const before = printed === '' || printed.endsWith('\n') ? printed : `${printed}\n`;
-  return `<code>${escapeHtml(before)}<span class="snip-err">${escapeHtml(error)}</span></code>`;
+  const shown =
+    language === undefined
+      ? escapeHtml(error)
+      : escapeHtml(error).replace(/^\[(AH\d{4})\]/gm, (whole, code: string) =>
+          Object.hasOwn(MESSAGES, code) ? `[${codeHtml(code, language)}]` : whole,
+        );
+  return `<code>${escapeHtml(before)}<span class="snip-err">${shown}</span></code>`;
 }
 
+/**
+ * Escapes text for HTML — including `"`, because the site build puts this
+ * in attributes too (a meta description, a snippet's `data-input`), where an
+ * unescaped quote would end the attribute early and cut the value short.
+ */
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -246,7 +275,9 @@ function framesHtml(frames: readonly Frame[], s: Strings): string {
  *
  * The message itself is the interpreter's own Amharic and is not translated —
  * it is part of the language (LANGUAGE.md §9), not of this page. The code and
- * the position line around it are ours.
+ * the position line around it are ours, and the code is a link to its entry
+ * in the reference, which says in the reader's language what it means and
+ * how to fix it.
  */
 export function diagnosticHtml(view: DiagnosticView, entry: Reported): string {
   const { diagnostic: d, frames = [] } = entry;
@@ -255,7 +286,7 @@ export function diagnosticHtml(view: DiagnosticView, entry: Reported): string {
   return (
     `<div class="diag"${spanAttributes(d)}>` +
     `<div class="diag-head">` +
-    `<span class="code">${d.code}</span>` +
+    codeHtml(d.code, s.language) +
     `<span class="diag-message">${escapeHtml(d.message)}</span>` +
     `</div>` +
     `<div class="diag-where">${escapeHtml(s.at(d.line, d.startCol))}</div>` +
@@ -292,7 +323,7 @@ export function outputHtml(reply: RunReply, s: Strings): string {
     const rest = reply.diagnostics.length - 1;
     const more = rest > 0 ? ` ${s.andMore(rest)}` : '';
     parts.push(
-      `<span class="value">[${first.code}] ${escapeHtml(first.message)}${escapeHtml(more)}</span>`,
+      `<span class="value">[${codeHtml(first.code, s.language)}] ${escapeHtml(first.message)}${escapeHtml(more)}</span>`,
     );
   } else if (reply.value !== null) {
     parts.push(
@@ -358,7 +389,7 @@ export function transcriptHtml(reply: SessionReply, s: Strings): string {
         break;
       case 'error':
         own(
-          `<span class="value bad">[${line.diagnostic.code}] ${escapeHtml(line.diagnostic.message)}</span>`,
+          `<span class="value bad">[${codeHtml(line.diagnostic.code, s.language)}] ${escapeHtml(line.diagnostic.message)}</span>`,
         );
         break;
     }

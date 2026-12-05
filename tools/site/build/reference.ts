@@ -20,6 +20,8 @@ import { withLibrary } from '../../../src/engine.js';
 import { LIBRARY_NAMES, LIBRARY_SOURCE } from '../../../src/library/index.js';
 import { FN_ENTRIES, GLOSS } from './functions.js';
 import type { FnEntry } from './functions.js';
+import { ERROR_ENTRIES } from './errors-explained.js';
+import type { ErrorEntry } from './errors-explained.js';
 import { tokenize } from '../../../src/lexer/index.js';
 import { highlight } from '../../playground/highlight.js';
 import { escapeHtml } from '../../playground/view.js';
@@ -114,24 +116,103 @@ ${table}
 </div>`;
 }
 
-/** The error catalogue, one section per stage. */
+/**
+ * Prose from `errors-explained.ts`: escaped, with code between backticks set
+ * as code. It goes into raw HTML, where Markdown would not format it.
+ */
+function prose(text: string): string {
+  return escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+/**
+ * A program as a Markdown fence, for `render` to run, check and turn into a
+ * live snippet like any lesson's — so an error example on this page is held
+ * to the same rule as one in a lesson (SITE.md §2).
+ */
+function fence(info: string, code: string): string {
+  if (code.includes('```')) throw new Error(`a reference example cannot contain a fence: ${code}`);
+  return `\`\`\`${info}\n${code}\n\`\`\``;
+}
+
+/**
+ * One error code's entry: its message, what it means, a program that raises
+ * it, and how to fix it — anchored by the code itself, so the playground and
+ * a lesson's output can link straight to it (`#AH3001`).
+ *
+ * Written as HTML blocks with the programs as fences between them. The
+ * fences stay at the top level of the page's Markdown, so `render` runs
+ * each one: the example must raise this code, and the corrected program must
+ * run cleanly, or the build fails.
+ */
+function errorEntry(entry: ErrorEntry, s: Strings): string {
+  const am = s.code === 'am';
+  // The message is the interpreter's Amharic on both pages; on the English
+  // one it is marked as Amharic, so a screen reader reads it as Amharic.
+  const message = escapeHtml(MESSAGES[entry.code] ?? '');
+  const parts = [
+    `<section class="err" id="${entry.code}">
+<h4 class="err-head"><code>${entry.code}</code> <span class="err-msg"${
+      am ? '' : ' lang="am"'
+    }>${message}</span></h4>
+<p class="err-means">${prose(am ? entry.am : entry.en)}</p>`,
+  ];
+  if (entry.eg !== null) parts.push(fence(`ahadu error=${entry.code}`, entry.eg));
+  parts.push(
+    `<p class="err-fix"><strong>${am ? 'ለማስተካከል፦' : 'To fix it:'}</strong> ${prose(
+      am ? entry.fixAm : entry.fixEn,
+    )}</p>`,
+  );
+  if (entry.fixed !== undefined) parts.push(fence('ahadu', entry.fixed));
+  parts.push('</section>');
+  // A blank line between every part: it is what ends an HTML block and lets
+  // the fence after it be read as a fence.
+  return parts.join('\n\n');
+}
+
+/**
+ * The error catalogue, one section per stage: a table of the stage's codes
+ * and messages, each code a link to its entry below it.
+ *
+ * The codes come from `MESSAGES`, and an entry is required for every one —
+ * the same arrangement as the function cards. A code with nothing to say
+ * about it, or an entry for a code the language does not have, fails the
+ * build.
+ */
 export function errorTable(s: Strings): string {
   const stages = ['AH1', 'AH2', 'AH3', 'AH9'];
   const codes = Object.keys(MESSAGES).sort();
+  const entries = new Map(ERROR_ENTRIES.map((entry) => [entry.code, entry]));
 
-  return stages
-    .map((stage) => {
-      const rows = codes
-        .filter((code) => code.startsWith(stage))
-        .map(
-          (code) =>
-            `<tr><td><code id="${code}">${code}</code></td><td>${escapeHtml(
-              MESSAGES[code] ?? '',
-            )}</td></tr>`,
-        )
-        .join('\n');
+  const missing = codes.filter((code) => !entries.has(code));
+  if (missing.length > 0) {
+    throw new Error(`the reference has no explanation for: ${missing.join(', ')}`);
+  }
+  const ghosts = ERROR_ENTRIES.filter((entry) => !Object.hasOwn(MESSAGES, entry.code));
+  if (ghosts.length > 0) {
+    throw new Error(
+      `the reference explains codes the language does not have: ${ghosts
+        .map((entry) => entry.code)
+        .join(', ')}`,
+    );
+  }
 
-      return `<h3>${escapeHtml(STAGE_TITLE[stage]?.[s.code] ?? stage)}</h3>
+  const intro =
+    s.code === 'am'
+      ? 'አሃዱ የሚያሳየው እያንዳንዱ ስተት በኮድ ይጀምራል፤ ለምሳሌ `[AH3001]`። ከዚህ በታች ለእያንዳንዱ ኮድ ትርጉሙ፣ ስተቱን የሚያመጣ አጭር ፕሮግራም እና እንዴት እንደሚስተካከል ተጽፏል። ምሳሌዎቹ ገጹ ሲገነባ ተሞክረዋል፤ ለመሞከር አሂድን ይጫኑ፤ መቀየርም ይችላሉ።'
+      : 'Every error Ahadu reports starts with a code, such as `[AH3001]`. Below, each code has what it means, a short program that causes it, and how to fix it. The programs were run when this page was built; press Run to try one, or change it first.';
+
+  const sections = stages.map((stage) => {
+    const inStage = codes.filter((code) => code.startsWith(stage));
+    const rows = inStage
+      .map(
+        (code) =>
+          `<tr><td><a href="#${code}"><code>${code}</code></a></td><td>${escapeHtml(
+            MESSAGES[code] ?? '',
+          )}</td></tr>`,
+      )
+      .join('\n');
+
+    const table = `<h3>${escapeHtml(STAGE_TITLE[stage]?.[s.code] ?? stage)}</h3>
 <p>${escapeHtml(STAGE_NOTE[stage]?.[s.code] ?? '')}</p>
 ${wrapped(
   `<table class="ref">
@@ -143,8 +224,16 @@ ${rows}
   </tbody>
 </table>`,
 )}`;
-    })
-    .join('\n\n');
+
+    const explained = inStage
+      .map((code) => entries.get(code))
+      .filter((entry): entry is ErrorEntry => entry !== undefined)
+      .map((entry) => errorEntry(entry, s));
+
+    return [table, ...explained].join('\n\n');
+  });
+
+  return [`<p>${prose(intro)}</p>`, ...sections].join('\n\n');
 }
 
 /** Everything generated, appended to the reference page's own prose. */
