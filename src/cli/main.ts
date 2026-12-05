@@ -25,6 +25,7 @@ import { colorEnabled, palette } from './color.js';
 import type { Palette } from './color.js';
 import { renderDiagnostic } from './report.js';
 import { runRepl } from './repl.js';
+import { VERSION } from '../index.js';
 
 /*
  * The global `process`, never `import … from 'node:process'`.
@@ -50,10 +51,16 @@ const USAGE = `አሃዱ — Ahadu 2.0
   --json                 machine-readable output
   --no-color             no colour, as NO_COLOR also does
   --seed=<n>             fix what ዘፈቀደ_ቁጥር draws, so a run repeats exactly
+  --version              which Ahadu this is
   --help                 this message
 
-See spec/TOOLING.md for the full design, ROADMAP.md for what lands when.
+Lessons, a reference and a playground: https://ahaducode.com
 `;
+
+/** Every option the CLI understands; anything else starting `--` is a mistake. */
+function knownOption(arg: string): boolean {
+  return ['--json', '--no-color', '--help', '--version'].includes(arg) || arg.startsWith('--seed=');
+}
 
 /** Indent levels shown before the trace stops widening, so deep recursion stays readable. */
 const TRACE_INDENT_CAP = 8;
@@ -109,8 +116,12 @@ function debugCause(d: Diagnostic): void {
 function read(path: string): string | null {
   try {
     return readFileSync(path, 'utf8');
-  } catch {
-    stderr.write(`ፋይሉ አልተገኘም፦ ${path}\n`);
+  } catch (error) {
+    // "Not found" only when it is not there: a folder, or a file this user
+    // may not read, is there, and saying otherwise sends them looking for
+    // a typo that does not exist.
+    const missing = (error as NodeJS.ErrnoException).code === 'ENOENT';
+    stderr.write(`${missing ? 'ፋይሉ አልተገኘም' : 'ፋይሉን ማንበብ አልተቻለም'}፦ ${path}\n`);
     return null;
   }
 }
@@ -326,7 +337,9 @@ function cmdRepl(flags: Flags): number {
 function readSeed(args: readonly string[]): number {
   const flag = args.find((a) => a.startsWith('--seed='));
   if (flag === undefined) return Date.now();
-  const value = Number(flag.slice('--seed='.length));
+  const text = flag.slice('--seed='.length).trim();
+  // `Number('')` is 0, which would quietly fix the seed for `--seed=`.
+  const value = text === '' ? NaN : Number(text);
   return Number.isFinite(value) ? value : Date.now();
 }
 
@@ -343,9 +356,20 @@ function main(args: string[]): number {
     now: Date.now(),
   };
 
-  if (args.includes('--help') || (operands.length === 0 && args.length > 0 && !json)) {
+  if (args.includes('--help')) {
     stdout.write(USAGE);
     return 0;
+  }
+  if (args.includes('--version')) {
+    stdout.write(`ahadu ${VERSION}\n`);
+    return 0;
+  }
+  // An option it does not know is said so, not ignored: a typo such as
+  // `--no-colour` used to do nothing at all, silently.
+  const unknown = args.find((a) => a.startsWith('--') && !knownOption(a));
+  if (unknown !== undefined) {
+    stderr.write(`ያልታወቀ አማራጭ፦ ${unknown}\n\n${USAGE}`);
+    return 2;
   }
 
   const [command, ...rest] = operands;

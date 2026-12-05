@@ -33,9 +33,19 @@ type FromWorker =
   | { type: 'save-failed'; failed: number }
   | { type: 'status'; saved: boolean; missing: number; total: number };
 
+/** How long a save may go without news before the button stops waiting. */
+const SAVE_SILENCE_MS = 20_000;
+
 export function setUpOffline(options: OfflineOptions = {}): void {
   if (import.meta.env.DEV) return;
-  if (!('serviceWorker' in navigator)) return;
+  let workers: ServiceWorkerContainer;
+  try {
+    // Some browsers refuse even to look when site data is blocked.
+    if (!('serviceWorker' in navigator)) return;
+    workers = navigator.serviceWorker;
+  } catch {
+    return;
+  }
 
   const button = document.getElementById('offline-save');
   const label = (key: string): string =>
@@ -48,9 +58,22 @@ export function setUpOffline(options: OfflineOptions = {}): void {
     button.disabled = busy;
   };
 
-  navigator.serviceWorker.addEventListener('message', (event: MessageEvent<FromWorker>) => {
+  /*
+   * A save that goes quiet — its worker replaced mid-way, say — would leave
+   * the button disabled on "saving…" for good. After a long enough silence
+   * it is offered again.
+   */
+  let silence: ReturnType<typeof setTimeout> | undefined;
+  const waitForNews = (): void => {
+    clearTimeout(silence);
+    silence = setTimeout(() => show(label('failed'), false), SAVE_SILENCE_MS);
+  };
+  const stopWaiting = (): void => clearTimeout(silence);
+
+  workers.addEventListener('message', (event: MessageEvent<FromWorker>) => {
     const message = event.data;
     if (message.type === 'progress') {
+      waitForNews();
       show(
         label('saving')
           .replace('{done}', String(message.done))
@@ -58,17 +81,19 @@ export function setUpOffline(options: OfflineOptions = {}): void {
         true,
       );
     } else if (message.type === 'saved') {
+      stopWaiting();
       show(label('saved'), false);
     } else if (message.type === 'save-failed') {
+      stopWaiting();
       show(label('failed'), false);
     } else if (message.type === 'status' && message.saved) {
       show(label('saved'), false);
     }
   });
 
-  void navigator.serviceWorker
+  void workers
     .register('/sw.js')
-    .then(() => navigator.serviceWorker.ready)
+    .then(() => workers.ready)
     .then((registration) => {
       const worker = registration.active;
       if (worker === null) return;
@@ -81,7 +106,16 @@ export function setUpOffline(options: OfflineOptions = {}): void {
       worker.postMessage({ type: 'status' });
       button.addEventListener('click', () => {
         show(label('saving').replace('{done}', '0').replace('{total}', '…'), true);
-        worker.postMessage({ type: 'save-all' });
+        waitForNews();
+        /*
+         * The worker in charge *now*, not the one there when the page
+         * loaded. Every deploy brings a new worker that takes over open
+         * pages; a message to the one it replaced goes nowhere, and the
+         * button used to sit on "saving 0/…" until the page was reloaded.
+         */
+        void workers.ready.then((current) => {
+          current.active?.postMessage({ type: 'save-all' });
+        });
       });
     })
     .catch(() => {

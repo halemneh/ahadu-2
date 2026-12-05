@@ -1020,6 +1020,17 @@ body:has(.fidel) .foot {
   color: var(--card-aqua-ink);
 }
 
+/*
+ * A link on a filled card takes the card's own ink, underlined. The page's
+ * link colour is chosen for the page: in the light theme it is a dark blue,
+ * which on the dark card measured 1.75:1.
+ */
+.doc ul.cards li:nth-child(3) a,
+.doc ul.cards li:nth-child(4) a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .doc ul.cards h3 {
   margin: 0 0 0.3rem;
   font-size: 1.05rem;

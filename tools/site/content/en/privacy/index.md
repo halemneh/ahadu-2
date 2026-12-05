@@ -19,9 +19,11 @@ sits in ordinary server logs for a short time.
 Programs run in your browser. The interpreter is sent to your device along
 with the page, and what you write never leaves it.
 
-Your browser keeps four things locally so the site behaves sensibly next
-time: your theme, your language, the code last in the playground, and the
-answers you last typed into its input box. It also keeps a copy of the
+Your browser keeps a few settings locally so the site behaves sensibly next
+time: your theme, your language, the code last in the playground, the size
+of the playground's output panel, whether you closed the announcement at the
+top of the page, and a debugging switch that is off unless you turn it on.
+It also keeps a copy of the
 pages you open, so they work without a connection — and of the whole site,
 if you press **Save for offline use**. These copies are the site's own
 files; nothing about you is in them.
@@ -41,7 +43,9 @@ reply address. If you give one, it is used to reply to you.
 ## Children
 
 No account, no name and no email address are needed to use the site or to
-report a problem. To have a message deleted, write to us.
+send us a message with **Contact**. **Report a problem** needs a GitHub
+account, because the report is written on GitHub. To have a message deleted,
+write to us.
 
 ## Changes
 

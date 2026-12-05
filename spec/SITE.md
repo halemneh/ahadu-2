@@ -128,8 +128,12 @@ each card's example and compares what it prints with what the card says.
 
 Every runnable snippet is an **embedded playground**: a Run button, output
 underneath, and the editor is the snippet itself, so the reader can change it
-in place. It runs in a worker with a step budget, by the same `evaluate.ts` the
-playground uses.
+in place. It runs through `tools/playground/evaluate.ts`, on the
+page itself rather than in a worker, with a step budget that turns an endless
+loop into `AH3018` in milliseconds. A worker would protect the tab from a
+program that runs long without looping, at the cost of one more file on every
+lesson page; a lesson's programs are short, so the budget is protection
+enough. The playground, where a program may be anything, does use a worker.
 
 The output shows everything the program printed. When it stops on an error,
 the error follows that output, marked in the error colour. It does not

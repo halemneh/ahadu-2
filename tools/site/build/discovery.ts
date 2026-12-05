@@ -36,6 +36,44 @@ function absolute(path: string): string {
   return `${ORIGIN}${encodeURI(path)}`;
 }
 
+export interface ShareCard {
+  readonly title: string;
+  readonly description: string;
+  /** The page's own path, or null for a page with no address of its own (the 404). */
+  readonly path: string | null;
+  readonly language: 'am' | 'en';
+  readonly siteName: string;
+}
+
+/**
+ * How a page looks when its link is shared — in Telegram, on Facebook, on X:
+ * its title, its summary, and the logo. Without these a shared link showed
+ * a bare address, and that is how most people will first meet the site.
+ *
+ * Only text and the site's own icon. The page fetches nothing for them; the
+ * app showing the link reads them (SITE.md §6.1).
+ */
+export function shareTags(card: ShareCard): string {
+  const tags = [
+    ['og:type', 'website'],
+    ['og:site_name', card.siteName],
+    ['og:title', card.title],
+    ['og:description', card.description],
+    ...(card.path === null ? [] : [['og:url', absolute(card.path)]]),
+    ['og:image', `${ORIGIN}/icons/icon-512.png`],
+    ['og:image:width', '512'],
+    ['og:image:height', '512'],
+    ['og:locale', card.language === 'am' ? 'am_ET' : 'en_US'],
+  ];
+  return [
+    ...tags.map(
+      ([property, content]) =>
+        `<meta property="${property}" content="${escapeXml(content ?? '')}" />`,
+    ),
+    '<meta name="twitter:card" content="summary" />',
+  ].join('\n    ');
+}
+
 /** XML's five, applied to text that is already a URI. Cheap insurance. */
 function escapeXml(value: string): string {
   return value

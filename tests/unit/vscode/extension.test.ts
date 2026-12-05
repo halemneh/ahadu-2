@@ -9,7 +9,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -40,6 +40,8 @@ interface FakeTerminal {
 
 const state = {
   cliPath: '',
+  /** The terminal's default shell, as `vscode.env.shell` reports it. */
+  shell: '',
   editor: null as null | { document: Record<string, unknown> },
   terminals: [] as FakeTerminal[],
   errors: [] as string[],
@@ -90,7 +92,12 @@ const fakeVscode = {
       return Promise.resolve(undefined);
     },
   },
-  env: { clipboard: { writeText: (): Promise<void> => Promise.resolve() } },
+  env: {
+    get shell(): string {
+      return state.shell;
+    },
+    clipboard: { writeText: (): Promise<void> => Promise.resolve() },
+  },
   commands: {
     registerCommand: (
       id: string,
@@ -139,6 +146,7 @@ afterAll(() => {
 
 beforeEach(() => {
   state.cliPath = '';
+  state.shell = '/bin/zsh';
   state.terminals = [];
   state.errors = [];
   state.warnings = [];
@@ -193,11 +201,37 @@ describe('Ahadu: Run File, with ahadu.cliPath set', () => {
     expect(state.terminals[0]?.sent).toEqual([`node '/home/ሰው/my program'\\''s/ሰላም.ahadu'`]);
   });
 
+  it('quotes the path for PowerShell, whose double quotes would run $(…)', async () => {
+    state.cliPath = 'node';
+    state.shell = 'C:\\Program Files\\PowerShell\\7\\pwsh.exe';
+    state.editor = { document: document({ uri: { fsPath: "C:\\ሰው\\$(evil) it's.ahadu" } }) };
+    await run('ahadu.runFile');
+    expect(state.terminals[0]?.sent).toEqual([`node 'C:\\ሰው\\$(evil) it''s.ahadu'`]);
+  });
+
   it('says what is wrong, and runs nothing, when that command is missing', async () => {
     state.cliPath = 'ahadu-definitely-not-installed';
     await run('ahadu.runFile');
     expect(state.errors[0]).toContain('Clear the setting');
     expect(state.terminals).toHaveLength(0);
+  });
+});
+
+describe('the ahadu.cliPath setting', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'editors/vscode/package.json'), 'utf8')) as {
+    contributes: { configuration: { properties: Record<string, { scope?: string }> } };
+    capabilities?: { untrustedWorkspaces?: { restrictedConfigurations?: string[] } };
+  };
+
+  it('can be set only in the user’s own settings, never by a repository', () => {
+    // A workspace's .vscode/settings.json naming a program would make ▶ run it.
+    expect(manifest.contributes.configuration.properties['ahadu.cliPath']?.scope).toBe('machine');
+  });
+
+  it('is ignored in Restricted Mode, where the built-in interpreter runs', () => {
+    expect(manifest.capabilities?.untrustedWorkspaces?.restrictedConfigurations).toEqual([
+      'ahadu.cliPath',
+    ]);
   });
 });
 

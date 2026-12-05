@@ -18,7 +18,7 @@ import { escapeHtml } from '../../playground/view.js';
 import { contentSecurityPolicy } from '../../shared/csp.js';
 import { PLAYGROUND_URL, STORAGE, sectionUrl } from '../../shared/nav.js';
 import { contactDialog, footerActions } from './contact.js';
-import { headLinks } from './discovery.js';
+import { headLinks, shareTags } from './discovery.js';
 import type { Alternates } from './discovery.js';
 import { otherLanguage } from './strings.js';
 import type { Strings } from './strings.js';
@@ -117,6 +117,13 @@ export interface PageView {
   readonly sidebar: string;
   readonly prev: { readonly url: string; readonly title: string } | null;
   readonly next: { readonly url: string; readonly title: string } | null;
+  /**
+   * The 404 page, served for every missing URL in both languages. It records
+   * no language (a reader of English who mistyped a URL would otherwise get
+   * an Amharic playground next) and asks not to be indexed, rather than
+   * claiming a canonical address of its own.
+   */
+  readonly notFound?: boolean;
 }
 
 export function page(view: PageView): string {
@@ -163,22 +170,34 @@ export function page(view: PageView): string {
 
   // The pre-paint script, kept in a variable so the policy can allow exactly
   // this text by its hash and nothing else inline.
+  // The home page is the site, so its title is the name and what it is,
+  // not the name twice ("Ahadu — Ahadu").
+  const documentTitle =
+    view.section === 'home' && view.notFound !== true
+      ? `${s.siteName} — ${s.tagline}`
+      : `${view.title} — ${s.siteName}`;
+
+  const recordLanguage =
+    view.notFound === true
+      ? ''
+      : `
+        // This page's language is in its URL. Record it, so the playground —
+        // which has one URL for both — opens in the language being read.
+        localStorage.setItem('${STORAGE.language}', '${s.code}');`;
   const boot = `
+      /*
+       * Says that scripting is on, before anything is drawn. The narrow
+       * navigation is a drawer only under this class: without it the nav
+       * stays as a plain wrapped list, which works with no JavaScript at
+       * all — and a hamburger that cannot open is worse than two lines of
+       * links. Outside the try, because reading storage throws when site
+       * data is blocked, and the drawer must not depend on storage.
+       */
+      document.documentElement.className += ' js';
       try {
         // Before first paint, so a reader who chose dark never sees a flash.
         var t = localStorage.getItem('${STORAGE.theme}');
-        if (t) document.documentElement.dataset.theme = t;
-        /*
-         * Says that scripting is on, before anything is drawn. The narrow
-         * navigation is a drawer only under this class: without it the nav
-         * stays as a plain wrapped list, which works with no JavaScript at
-         * all — and a hamburger that cannot open is worse than two lines of
-         * links.
-         */
-        document.documentElement.className += ' js';
-        // This page's language is in its URL. Record it, so the playground —
-        // which has one URL for both — opens in the language being read.
-        localStorage.setItem('${STORAGE.language}', '${s.code}');
+        if (t) document.documentElement.dataset.theme = t;${recordLanguage}
         // A banner already dismissed is hidden before it is ever drawn.
         if (localStorage.getItem('${STORAGE.announce}') === '${ANNOUNCEMENT.id}')
           document.documentElement.className += ' announce-off';
@@ -190,9 +209,16 @@ export function page(view: PageView): string {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(view.title)} — ${escapeHtml(s.siteName)}</title>
+    <title>${escapeHtml(documentTitle)}</title>
     <meta name="description" content="${escapeHtml(view.summary)}" />
-    ${headLinks(view.alternates)}
+    ${shareTags({
+      title: documentTitle,
+      description: view.summary,
+      path: view.notFound === true ? null : view.url,
+      language: s.code,
+      siteName: s.siteName,
+    })}
+    ${view.notFound === true ? '<meta name="robots" content="noindex" />' : headLinks(view.alternates)}
     <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy([scriptHash(boot)])}" />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />

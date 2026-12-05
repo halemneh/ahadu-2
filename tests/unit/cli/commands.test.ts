@@ -6,7 +6,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -305,6 +305,33 @@ describe.skipIf(!built)('global flags', () => {
     const { stdout, status } = run('--help');
     expect(status).toBe(0);
     expect(stdout).toContain('ahadu tokens <file>');
+  });
+
+  it('--version says which Ahadu it is', () => {
+    const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
+      version: string;
+    };
+    const { stdout, status } = run('--version');
+    expect(status).toBe(0);
+    expect(stdout).toBe(`ahadu ${pkg.version}\n`);
+  });
+
+  it('refuses an option it does not know, rather than ignoring it', () => {
+    const { stderr, status } = run('--no-colour', 'examples/01-ሰላም.ahadu');
+    expect(status).toBe(2);
+    expect(stderr).toContain('--no-colour');
+  });
+
+  it('starts the REPL when only options are given', () => {
+    const { stdout, status } = runWithInput('ጻፍ(1 + 1)\n', '--no-color', '--seed=3');
+    expect(status).toBe(0);
+    expect(stdout).toContain('2');
+    expect(stdout).not.toContain('ahadu tokens <file>');
+  });
+
+  it('says a folder cannot be read, not that it is missing', () => {
+    expect(run('src').stderr).toContain('ማንበብ አልተቻለም');
+    expect(run('no-such-file.ahadu').stderr).toContain('አልተገኘም');
   });
 });
 
