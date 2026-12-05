@@ -1,12 +1,19 @@
-# Lets Dependabot's minor and patch updates merge themselves.
+# Merges Dependabot's minor and patch updates once CI has passed on them.
 #
-# It only switches on auto-merge: GitHub then waits for the checks the
-# repository's ruleset requires — CI's `check` — and merges if they pass.
-# A failing update stays open for a person. Majors are left alone.
+# It waits for CI itself rather than using GitHub's auto-merge, because
+# auto-merge needs `main` to *require* CI — and a required check would also
+# refuse the health check's keep-alive commit (health.yml), which a personal
+# repository's rules cannot exempt. So: wait for the CI run on the pull
+# request's exact commit, merge only if every job in it passed, and leave
+# anything else — a failure, a timeout, a major update — for a person.
 #
 # `pull_request_target` because Dependabot's own pull requests get a
 # read-only token under `pull_request`. Nothing from the pull request is
 # checked out or run here, which is what makes that trigger safe.
+#
+# A merge made with this job's token does not start other workflows, so the
+# site is not redeployed for a dependency update; the next ordinary push
+# deploys it. The update changes tooling, not what readers see.
 
 name: Dependabot auto-merge
 
@@ -20,11 +27,36 @@ jobs:
   automerge:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        run: gh pr merge --auto --merge "$PR"
+
+      - name: Wait for CI on this commit, then merge if it passed
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:
-          PR: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Up to 40 minutes, checking every 20 seconds.
+          for _ in $(seq 1 120); do
+            runs=$(gh run list --workflow ci.yml --commit "$SHA" --json status,conclusion)
+            total=$(jq length <<<"$runs")
+            pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
+            if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
+              failed=$(jq '[.[] | select(.conclusion != "success")] | length' <<<"$runs")
+              if [ "$failed" -eq 0 ]; then
+                # Only this commit: if Dependabot has pushed a newer one, its
+                # own run of this workflow decides.
+                gh pr merge "$PR" --merge --match-head-commit "$SHA"
+              else
+                echo "CI did not pass on $SHA; leaving the pull request for a person."
+              fi
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "CI did not finish in time on $SHA; leaving the pull request for a person."
