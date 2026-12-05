@@ -149,6 +149,11 @@ describe('rendering a page', () => {
     );
   });
 
+  it('shows the answers typed in for a snippet that asks', () => {
+    const out = view('```ahadu\nስም = አንብብ("ስም፦ ")\nጻፍ(ስም)\n```\n\n```ግቤት\nአበበ\n```\n');
+    expect(out.html).toContain('<p class="snip-typed">Typed in when it asked: <kbd>አበበ</kbd></p>');
+  });
+
   it('turns an Ahadu fence into an editable, runnable snippet', () => {
     const out = view('```ahadu\nጻፍ("ሰላም")\n```\n');
     expect(out.snippets).toBe(1);

@@ -66,6 +66,8 @@ export interface Strings {
   /** Under a `varies` snippet, which shows no output until Run. */
   readonly snippetVaries: string;
   readonly noOutput: string;
+  /** Above a snippet's answers to አንብብ: they were typed in for it. */
+  readonly snippetTyped: string;
 
   // Lessons
   readonly lessonsTitle: string;
@@ -150,6 +152,7 @@ const am: Strings = {
   snippetFails: 'ይህ ፕሮግራም ሆን ተብሎ ስተት አለው',
   snippetVaries: 'ውጤቱ እንደሚሄድበት ጊዜ ይለያያል፤ ለማየት አሂድን ይጫኑ',
   noOutput: 'ምንም አልተጻፈም',
+  snippetTyped: 'ሲጠይቅ የተጻፉት መልሶች፦',
 
   lessonsTitle: 'ትምህርቶች',
   next: 'ቀጣይ',
@@ -234,6 +237,7 @@ const en: Strings = {
   snippetFails: 'This program fails on purpose',
   snippetVaries: 'Its output depends on when it runs — press Run to see it',
   noOutput: 'nothing was printed',
+  snippetTyped: 'Typed in when it asked:',
 
   lessonsTitle: 'Lessons',
   next: 'Next',

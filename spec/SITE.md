@@ -95,10 +95,13 @@ A lesson is one Markdown file per language, paired by path. Each has:
 
 - a **title** and a one-line summary;
 - prose broken by **runnable snippets**, not appended to them;
-- an **exercise** at the end with a worked answer the reader can reveal.
+- **exercises** at the end — two or three, easiest first — each with a
+  worked answer the reader can reveal.
 
-Lessons are ordered and each names what it assumes. The order is the order a
-beginner meets the ideas, not the order the grammar lists them.
+Lessons are ordered, and each uses only what the ones before it taught: the
+order is the order a beginner meets the ideas, not the order the grammar
+lists them. The course ends with small projects that put the lessons
+together, and a lesson on running Ahadu off the site.
 
 ### 4.1 Code fences
 
@@ -140,6 +143,12 @@ the error follows that output, marked in the error colour. It does not
 replace the output: what a program printed before failing is how a learner
 finds where it went wrong. The build renders an `error=` snippet the same
 way.
+
+A snippet that reads input (a `ግቤት` fence) shows the answers it is given,
+under the code, so the reader can see what was typed and match it to the
+prompts in the output. Run uses the same answers and the build's fixed seed,
+because the answers were written for the numbers that seed draws; to answer
+differently, the reader opens it in the playground.
 
 Each also opens in the full playground, carrying its code in the URL fragment,
 for anyone who wants the token and tree panels. The fragment rather than a

@@ -581,6 +581,23 @@ pre code {
 }
 
 /* The error a snippet stopped on, after whatever it printed first. */
+.snip-typed {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.snip-typed kbd {
+  display: inline-block;
+  margin: 0 0.15rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--code);
+  font-size: 0.9em;
+}
+
 .snip-err {
   color: var(--bad);
 }

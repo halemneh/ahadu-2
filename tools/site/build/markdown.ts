@@ -289,6 +289,14 @@ function renderSnippet(snippet: Snippet, input: RenderInput): string {
     )}" data-open-playground>${escapeHtml(s.openInPlayground)}</a>`,
     `    <span class="snip-note">${escapeHtml(note)}</span>`,
     `  </div>`,
+    // What was typed in reply to አንብብ, shown rather than only carried in
+    // `data-input`: without it a reader saw "ስም፦ እንደምን አለህ አበበ!" with no
+    // sign that anyone had typed "አበበ" (SITE.md §4.2).
+    snippet.input.length > 0
+      ? `  <p class="snip-typed">${escapeHtml(s.snippetTyped)} ${snippet.input
+          .map((line) => `<kbd>${escapeHtml(line)}</kbd>`)
+          .join(' ')}</p>`
+      : '',
     `  <pre class="snip-out"${hasOutput ? '' : ' hidden'}>${snippetOutputHtml(shown, error)}</pre>`,
     `</div>`,
     '',
