@@ -90,8 +90,10 @@ gh api repos/halemneh/ahadu-2/pages --jq '.https_certificate'
   generated `index.html`; that is the only reason the root works.
 - **No custom headers.** `_headers` and `_redirects` are ignored. Cache
   headers are GitHub's, ten minutes; the offline worker makes up the rest.
-- **Jekyll** is off (`tools/site/public/.nojekyll`), so files beginning with
-  `_` are served.
+- **Jekyll** never runs: the site is deployed as an Actions artifact, which
+  GitHub serves as it is. (`tools/site/public/.nojekyll` is for a host that
+  publishes from a branch; the artifact upload leaves dotfiles out, and
+  nothing here needs them.)
 - **404s** come from `/404.html`, bilingual, because the URL that failed is
   all there is to go on.
 
