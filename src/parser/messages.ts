@@ -15,6 +15,14 @@ export function missingCloser(closer: ')' | ']', openLine: number): string {
   return `የመዝጊያ ${name} "${closer}" ረስተዋል። የመክፈቻው በመስመር ${openLine} ላይ ነው።`;
 }
 
+/** AH2001 inside brackets, where `,` or the closer should come next. */
+export function expectedCommaOr(closer: ')' | ']'): string {
+  return `ከዚህ በፊት "፣" ወይም "${closer}" ይጠበቃል።`;
+}
+
+/** AH2001 for `=` inside brackets: nearly always `==` meant (`ጻፍ(ሀ = 1)`). */
+export const ASSIGN_INSIDE_BRACKETS = 'እዚህ "=" አይሆንም። ለማወዳደር "==" ይጠቀሙ፤ "=" ዋጋ ለማስቀመጥ ብቻ ነው።';
+
 export const EXPECTED_THEN = '"፦" ይጠበቃል። ብሎክ በ"፦" ይከፈታል።';
 
 export const INLINE_BLOCK = 'የብሎኩ ይዘት በቀጣዩ መስመር፣ አራት ክፍተት ገብቶ መጻፍ አለበት።';
@@ -104,6 +112,9 @@ export const CHAINED_COMPARISON = 'ሁለት ማወዳደሪያዎችን በአ�
 export const CHAINED_ASSIGNMENT = 'ሰንሰለት ምደባ አይቻልም። በየራሱ መስመር ይጻፉ።';
 
 export const UNEXPECTED_AFTER_STATEMENT = 'ከትእዛዙ በኋላ ያልተጠበቀ ነገር አለ።';
+
+/** AH2001 for `ሀ = 1 ከሆነ፦`: an assignment where a comparison was meant. */
+export const ASSIGN_IN_CONDITION = 'ሁኔታ ለመጻፍ "==" ይጠቀሙ፤ "=" ዋጋ ያስቀምጣል። ለምሳሌ፦ ሀ == 1 ከሆነ፦';
 
 export const SLICE_ASSIGNMENT = 'ቁራጭ መቀየር አይቻልም። "ጨምር" ወይም "ሰርዝ" ይጠቀሙ።';
 

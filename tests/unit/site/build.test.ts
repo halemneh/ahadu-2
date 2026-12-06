@@ -145,8 +145,13 @@ describe('rendering a page', () => {
   it('shows an error snippet’s printed lines, then its error, marked apart', () => {
     const out = view('```ahadu error=AH3003\nጻፍ("ይጀምራል")\nጻፍ(10 / 0)\n```\n');
     expect(out.html).toMatch(
-      /<pre class="snip-out"><code>ይጀምራል\n<span class="snip-err">\[AH3003\]/,
+      /<pre class="snip-out"><code>ይጀምራል\n<span class="snip-err">\[<a href="\/en\/reference\/#AH3003" class="code">AH3003<\/a>\]/,
     );
+  });
+
+  it('shows the answers typed in for a snippet that asks', () => {
+    const out = view('```ahadu\nስም = አንብብ("ስም፦ ")\nጻፍ(ስም)\n```\n\n```ግቤት\nአበበ\n```\n');
+    expect(out.html).toContain('<p class="snip-typed">Typed in when it asked: <kbd>አበበ</kbd></p>');
   });
 
   it('turns an Ahadu fence into an editable, runnable snippet', () => {
@@ -352,8 +357,9 @@ describe('the generated reference', () => {
     const lexical = table.indexOf('Lexical errors');
     const runtime = table.indexOf('Runtime errors');
     expect(lexical).toBeLessThan(runtime);
-    expect(table.indexOf('AH1001')).toBeGreaterThan(lexical);
-    expect(table.indexOf('AH1001')).toBeLessThan(runtime);
-    expect(table.indexOf('AH3001')).toBeGreaterThan(runtime);
+    // By anchor: the introduction above the stages quotes a code as an example.
+    expect(table.indexOf('id="AH1001"')).toBeGreaterThan(lexical);
+    expect(table.indexOf('id="AH1001"')).toBeLessThan(runtime);
+    expect(table.indexOf('id="AH3001"')).toBeGreaterThan(runtime);
   });
 });

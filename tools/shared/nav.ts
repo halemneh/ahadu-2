@@ -39,6 +39,15 @@ export function sectionUrl(language: Language, section: Section): string {
   return path === '' ? `/${language}/` : `/${language}/${path}/`;
 }
 
+/**
+ * Where the reference explains an error code: its entry on the reference
+ * page, whose id is the code itself (SITE.md §5). The playground and the
+ * lessons link a diagnostic's code here.
+ */
+export function errorUrl(language: Language, code: string): string {
+  return `${sectionUrl(language, 'reference')}#${code}`;
+}
+
 /** Keys shared by every page, so a setting made on one is honoured by the next. */
 export const STORAGE = {
   theme: 'ahadu.theme',

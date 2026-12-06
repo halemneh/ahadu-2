@@ -95,10 +95,13 @@ A lesson is one Markdown file per language, paired by path. Each has:
 
 - a **title** and a one-line summary;
 - prose broken by **runnable snippets**, not appended to them;
-- an **exercise** at the end with a worked answer the reader can reveal.
+- **exercises** at the end — two or three, easiest first — each with a
+  worked answer the reader can reveal.
 
-Lessons are ordered and each names what it assumes. The order is the order a
-beginner meets the ideas, not the order the grammar lists them.
+Lessons are ordered, and each uses only what the ones before it taught: the
+order is the order a beginner meets the ideas, not the order the grammar
+lists them. The course ends with small projects that put the lessons
+together, and a lesson on running Ahadu off the site.
 
 ### 4.1 Code fences
 
@@ -139,7 +142,14 @@ The output shows everything the program printed. When it stops on an error,
 the error follows that output, marked in the error colour. It does not
 replace the output: what a program printed before failing is how a learner
 finds where it went wrong. The build renders an `error=` snippet the same
-way.
+way. The error's code is a link to its entry in the reference (§5), on the
+reference page in the language being read.
+
+A snippet that reads input (a `ግቤት` fence) shows the answers it is given,
+under the code, so the reader can see what was typed and match it to the
+prompts in the output. Run uses the same answers and the build's fixed seed,
+because the answers were written for the numbers that seed draws; to answer
+differently, the reader opens it in the playground.
 
 Each also opens in the full playground, carrying its code in the URL fragment,
 for anyone who wants the token and tree panels. The fragment rather than a
@@ -167,13 +177,46 @@ anything up to begin. That is the whole argument for a site over a README.
 The reference is generated from the implementation, not written beside it:
 
 - **Keywords** from `KEYWORDS` in `src/lexer/constants.ts`.
-- **Error codes** from `src/diagnostics.ts`, every one with an example that
-  provokes it — which the build runs, so the catalogue cannot describe an error
-  the language no longer raises.
+- **Error codes** from `MESSAGES` in `src/diagnostics.ts`, every one with an
+  example that provokes it — which the build runs, so the catalogue cannot
+  describe an error the language no longer raises.
 - **Grammar** from `spec/GRAMMAR.ebnf`.
 
 Prose around those tables is written by hand in both languages. The tables
 themselves are never retyped.
+
+### Errors, explained
+
+A message alone does not get a beginner unstuck: `ያልታወቀ ተለዋጭ` names the
+problem, not what to do about it. So each error code has an **entry**, under
+its stage's table of codes and messages, anchored by the code itself
+(`#AH3001`) so that anything showing an error can link straight to it. An
+entry gives:
+
+- the code and its message, as the interpreter has it;
+- **what it means**, in a sentence or two a beginner can follow, in the
+  page's language;
+- **an example**: a short, whole program that raises it, as a live snippet
+  showing the real diagnostic it produces;
+- **how to fix it**, in one sentence, and the corrected program where that is
+  short — also a live snippet.
+
+The explanations are written by hand, in `tools/site/build/errors-explained.ts`,
+beside the function cards' prose; the list of codes is not. A code with no
+entry, or an entry for a code the language does not have, fails the build.
+The programs are fences that the build runs exactly as it runs a lesson's
+(§4.1): an example must raise its code, and a corrected program must run
+cleanly. A test holds each example to raising *only* its own code, so an
+example cannot teach one error by way of another. A code that no program can
+raise is listed as having no example, and only those may go without one:
+today that is `AH9001`, which is Ahadu's fault rather than the program's, and
+whose entry asks the reader to report it.
+
+Wherever an error is shown, its code links to its entry, on the reference
+page in the reader's language (`/am/ማጣቀሻ/#AH3001`, `/en/reference/#AH3001`):
+in a snippet's output on any page (§4.2), and in the playground's errors
+panel and console (TOOLING.md §2.1). Only a code the reference has an entry
+for is linked.
 
 ## 5.1 Being readable
 

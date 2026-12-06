@@ -1,0 +1,6 @@
+# A misspelt keyword that opens a block is one error; its body goes with it.
+# expect-error: AH2001 at 4:7
+ሀ = 2
+ሀ > 1 ከሆን፦
+    ጻፍ(1)
+    ጻፍ(2)

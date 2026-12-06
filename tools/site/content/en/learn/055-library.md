@@ -2,7 +2,7 @@
 id: library
 title: Tools that come with the language
 summary: The standard library, and the helpers for numbers and text
-order: 55
+order: 62
 ---
 
 Some jobs come up in every program. Ahadu brings them already written, under
@@ -26,8 +26,9 @@ names you can use straight away — no setting up, nothing to import.
 አማካይ፦ 13.5
 ```
 
-Compare that to lesson five, where adding up a collection took a loop and a
-counter. The loop is still there — it is just inside `ደምር` now.
+Compare that with the Collections lesson, where adding up took a
+`ለእያንዳንዱ` loop and a running total. The loop is still there — it is just
+inside `ደምር` now.
 
 `ፈልግ` says *where* something is, and `ቁጠር` says how many times it appears:
 
@@ -45,10 +46,7 @@ counter. The loop is still there — it is just inside `ደምር` now.
 ምንም
 ```
 
-`ፈልግ` answers `ምንም` when the thing is not there. It does not answer `-1`,
-the way some languages do, because in Ahadu `-1` is a real position — the
-last one — so using it to mean "missing" would quietly give you the wrong
-element instead of telling you anything.
+`ፈልግ` answers `ምንም` when the thing is not there.
 
 ## Sorting changes the collection
 
@@ -102,7 +100,7 @@ When you need a whole number, say which way to go:
 ጻፍ(ወለል_ዋጋ(7 / 2))
 ጻፍ(ጣሪያ_ዋጋ(7 / 2))
 ጻፍ(ቅርብ_ሙሉ_ቁጥር(3.5)፣ ቅርብ_ሙሉ_ቁጥር(3.4))
-ጻፍ(ፍጹም_ዋጋ(0 - 7))
+ጻፍ(ፍጹም_ዋጋ(-7))
 ```
 
 ```ውጤት
@@ -159,62 +157,6 @@ whatever somebody typed:
 [ሰላም]
 ```
 
-## A name for each value: መዝገብ
-
-A collection finds things by position. Sometimes you want to find them by
-name — an age for each person, a score for each team. That is a `መዝገብ`.
-
-```ahadu
-ዕድሜ = መዝገብ()
-
-ዕድሜ.አስገባ("አበበ"፣ 22)
-ዕድሜ.አስገባ("ከበደ"፣ 30)
-
-ጻፍ(ዕድሜ.አግኝ("አበበ"))
-ጻፍ(ዕድሜ.አለው("ዘለቀ"))
-ጻፍ(ዕድሜ.ብዛት())
-```
-
-```ውጤት
-22
-ሃሰት
-2
-```
-
-The dot is how you ask a thing to do something: `ዕድሜ.አግኝ("አበበ")` means "ዕድሜ,
-get me አበበ". `አስገባ` stores a pair, `አግኝ` fetches one, `አለው` says whether a
-name is in there, `አውጣ` takes a pair out, `ብዛት` counts them, and `ቁልፎቹ`
-gives you all the names:
-
-```ahadu
-ነጥብ = መዝገብ()
-ነጥብ.አስገባ("ቀይ"፣ 3)
-ነጥብ.አስገባ("ሰማያዊ"፣ 5)
-
-ነጥብ.ቁልፎቹ() ለእያንዳንዱ ቡድን፦
-    ጻፍ(ቡድን፣ ነጥብ.አግኝ(ቡድን))
-```
-
-```ውጤት
-ቀይ 3
-ሰማያዊ 5
-```
-
-Storing the same name twice replaces the old value rather than adding a
-second one:
-
-```ahadu
-ዕድሜ = መዝገብ()
-ዕድሜ.አስገባ("አበበ"፣ 22)
-ዕድሜ.አስገባ("አበበ"፣ 23)
-
-ጻፍ(ዕድሜ.አግኝ("አበበ")፣ ዕድሜ.ብዛት())
-```
-
-```ውጤት
-23 1
-```
-
 ## These are written in Ahadu
 
 Here is `ደምር`, exactly as the language defines it:
@@ -234,15 +176,62 @@ Here is `ደምር`, exactly as the language defines it:
 ```
 
 That is not a translation of it — it is the code. `ደምር`, `ቁጠር`, `ፈልግ`,
-`ከፍተኛው`, `ዝቅተኛው`, `ደርድር`, `ገልብጥ` and `መዝገብ` are all written in Ahadu, in
-loops and conditions you have already met. You can read every one of them,
-and if you wanted, you could have written them yourself.
+`ከፍተኛው`, `ዝቅተኛው`, `ደርድር` and `ገልብጥ` are all written in Ahadu, with the
+functions, loops and conditions you have already met. You can read every one
+of them, and if you wanted, you could have written them yourself.
 
-A few of the others — `ወለል_ዋጋ`, `ከፋፍል`, `ወደ_ቁጥር` — are part of the language
-itself rather than written in it, because they need to do things Ahadu cannot
-express.
+## Exercises
 
-## Exercise
+### 1. What does it print?
+
+```ahadu fragment
+ጻፍ(ወለል_ዋጋ(17 / 5)፣ 17 % 5)
+ጻፍ(ፈልግ([3፣ 9፣ 1]፣ 9))
+```
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+17 divided by 5 is 3.4, so `ወለል_ዋጋ` gives 3, and the remainder is 2. `9` is
+at position 1, because positions start at 0.
+
+```ahadu
+ጻፍ(ወለል_ዋጋ(17 / 5)፣ 17 % 5)
+ጻፍ(ፈልግ([3፣ 9፣ 1]፣ 9))
+```
+
+```ውጤት
+3 2
+1
+```
+
+</details>
+
+### 2. Change a program
+
+Change the first program on this page so that, instead, it prints the prices
+from the largest to the smallest.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+Sort them, then turn them around.
+
+```ahadu
+ዋጋዎች = [12፣ 7፣ 30፣ 5]
+
+ደርድር(ዋጋዎች)
+ገልብጥ(ዋጋዎች)
+ጻፍ(ዋጋዎች)
+```
+
+```ውጤት
+[30፣ 12፣ 7፣ 5]
+```
+
+</details>
+
+### 3. Write your own
 
 Ask for a line of numbers separated by spaces, and print how many there are,
 their total, and the largest.

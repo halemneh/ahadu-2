@@ -1,7 +1,7 @@
 ---
 id: chance
 title: Chance
-summary: ዘፈቀደ_ቁጥር, ዘር, and why this page can show you the answer
+summary: ዘፈቀደ_ቁጥር, ዘር, and rolling dice
 order: 65
 ---
 
@@ -33,28 +33,13 @@ five. Roll it a few times:
 6
 ```
 
-## Why the page knows what it rolled
+The output shown was made with a fixed starting number; when you press Run
+you get new rolls.
 
-That should bother you. If it is random, how can this page say the answer in
-advance?
+## Choosing the starting number: ዘር
 
-Because `ዘፈቀደ_ቁጥር` is not quite random. It follows a sequence worked out from a
-starting number called a **seed**, and whoever runs your program chooses the
-seed. The playground and `ahadu` at a terminal use the clock, so you get
-different rolls every time. **This page uses a fixed seed** — which is exactly
-why it can promise you a `4`.
-
-That is not a trick for the lessons. Every Ahadu snippet on this site is
-actually run when the site is built, and the page fails to build if the
-output is not what it claims. A clock-based seed would have put a hole in that
-check right where beginners most need it.
-
-Press Run on the snippet above and you will get different numbers. The page
-and the playground disagree on purpose.
-
-## Choosing the seed yourself: ዘር
-
-`ዘር` sets the seed from inside your program, which makes the sequence repeat:
+That starting number is called a **seed** — `ዘር`. Set it yourself, and the
+same numbers come out every time:
 
 ```ahadu
 ዘር(7)
@@ -99,10 +84,99 @@ So `ሀ = ዘር(7)` leaves `ሀ` holding `ምንም`, not a number.
 Sixty rolls over six faces averages ten each, and none of them is far off. The
 `ጎን - 1` is because a die starts at 1 but a collection starts at position 0.
 
-## Exercise
+## Exercises
+
+### 1. What does it print?
+
+You can know the answer without knowing the numbers.
+
+```ahadu fragment
+ዘር(7)
+ሀ = ዘፈቀደ_ቁጥር(1፣ 100)
+ዘር(7)
+ለ = ዘፈቀደ_ቁጥር(1፣ 100)
+ጻፍ(ሀ == ለ)
+```
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+Both numbers come straight after `ዘር(7)`, so they are the same number.
+
+```ahadu
+ዘር(7)
+ሀ = ዘፈቀደ_ቁጥር(1፣ 100)
+ዘር(7)
+ለ = ዘፈቀደ_ቁጥር(1፣ 100)
+ጻፍ(ሀ == ለ)
+```
+
+```ውጤት
+እውነት
+```
+
+</details>
+
+### 2. Change a program
+
+Change the five-rolls program into five coin tosses: write `ራስ` (heads) or
+`ጅራት` (tails) each time.
+
+<details class="answer">
+<summary>Show the answer</summary>
+
+A coin has two faces, so pick 1 or 2.
+
+```ahadu
+ዙር = 1
+ዙር <= 5 እስከሆነ ድረስ፦
+    ዘፈቀደ_ቁጥር(1፣ 2) == 1 ከሆነ፦
+        ጻፍ("ራስ")
+    አለበለዚያ፦
+        ጻፍ("ጅራት")
+    ዙር = ዙር + 1
+```
+
+```ውጤት
+ጅራት
+ራስ
+ጅራት
+ጅራት
+ጅራት
+```
+
+</details>
+
+### 3. Write your own
 
 Write a guessing game: pick a number from 1 to 20, give the player five
 tries, and tell them after each guess whether the number is higher or lower.
+
+Start from this, and fill in each `___`:
+
+```ahadu fragment
+ሚስጥር = ዘፈቀደ_ቁጥር(1፣ 20)
+ቀሪ = 5
+አገኘ = ሃሰት
+
+ጻፍ("ከ1 እስከ 20 ቁጥር መርጫለሁ። አምስት ሙከራ አለዎት።")
+
+ቀሪ > 0 እና ተቃርኖ አገኘ እስከሆነ ድረስ፦
+    ግምት = ወደ_ቁጥር(አንብብ("ግምትዎ፦ "))
+    ቀሪ = ___
+
+    ግምት == ሚስጥር ከሆነ፦
+        አገኘ = ___
+    ግን ግምት < ሚስጥር ከሆነ፦
+        ጻፍ(___)
+    አለበለዚያ፦
+        ጻፍ(___)
+
+አገኘ ከሆነ፦
+    ጻፍ("አገኙት!")
+አለበለዚያ፦
+    ጻፍ("ቁጥሩ"፣ ሚስጥር፣ "ነበር።")
+```
 
 <details class="answer">
 <summary>Show the answer</summary>
@@ -112,25 +186,21 @@ tries, and tell them after each guess whether the number is higher or lower.
 ቀሪ = 5
 አገኘ = ሃሰት
 
-ጻፍ("ከ1 እስከ 20 መረጥኩ። አምስት ሙከራ አለህ።")
+ጻፍ("ከ1 እስከ 20 ቁጥር መርጫለሁ። አምስት ሙከራ አለዎት።")
 
 ቀሪ > 0 እና ተቃርኖ አገኘ እስከሆነ ድረስ፦
-    መልስ = አንብብ("ግምትህ፦ ")
+    ግምት = ወደ_ቁጥር(አንብብ("ግምትዎ፦ "))
     ቀሪ = ቀሪ - 1
 
-    ተቃርኖ ቁጥር_ነው(መልስ) ከሆነ፦
-        ጻፍ("ቁጥር ጻፍ።")
+    ግምት == ሚስጥር ከሆነ፦
+        አገኘ = እውነት
+    ግን ግምት < ሚስጥር ከሆነ፦
+        ጻፍ("ከዚህ ይበልጣል። የቀረ ሙከራ፦"፣ ቀሪ)
     አለበለዚያ፦
-        ግምት = ወደ_ቁጥር(መልስ)
-        ግምት == ሚስጥር ከሆነ፦
-            አገኘ = እውነት
-        ግን ግምት < ሚስጥር ከሆነ፦
-            ጻፍ("ከዚህ ይበልጣል። ቀሪ፦"፣ ቀሪ)
-        አለበለዚያ፦
-            ጻፍ("ከዚህ ያንሳል። ቀሪ፦"፣ ቀሪ)
+        ጻፍ("ከዚህ ያንሳል። የቀረ ሙከራ፦"፣ ቀሪ)
 
 አገኘ ከሆነ፦
-    ጻፍ("አገኘኸው!")
+    ጻፍ("አገኙት!")
 አለበለዚያ፦
     ጻፍ("ቁጥሩ"፣ ሚስጥር፣ "ነበር።")
 ```
@@ -142,10 +212,14 @@ tries, and tell them after each guess whether the number is higher or lower.
 ```
 
 ```ውጤት
-ከ1 እስከ 20 መረጥኩ። አምስት ሙከራ አለህ።
-ግምትህ፦ ከዚህ ይበልጣል። ቀሪ፦ 4
-ግምትህ፦ ከዚህ ያንሳል። ቀሪ፦ 3
-ግምትህ፦ አገኘኸው!
+ከ1 እስከ 20 ቁጥር መርጫለሁ። አምስት ሙከራ አለዎት።
+ግምትዎ፦ ከዚህ ይበልጣል። የቀረ ሙከራ፦ 4
+ግምትዎ፦ ከዚህ ያንሳል። የቀረ ሙከራ፦ 3
+ግምትዎ፦ አገኙት!
 ```
+
+If the player types something that is not a number, `ወደ_ቁጥር` stops the
+program. To guard against that, check the answer with `ቁጥር_ነው` first, as in
+the lesson on asking a question.
 
 </details>

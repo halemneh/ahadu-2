@@ -1,0 +1,4 @@
+# A missing comma between items is the item that came too soon, not a
+# missing `]`.
+# expect-error: AH2001 at 4:8
+ዝ = [1 2]

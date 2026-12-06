@@ -1,0 +1,8 @@
+# A library error while a loop checks its condition again is reported on
+# the condition's line, not on the last line of the body (§8.5).
+# expect: 1
+# expect-error: AH3002 at 6:1
+ዝ = []
+ደምር(ዝ) < 10 እስከሆነ ድረስ፦
+    ጨምር(ዝ፣ "ሀ")
+    ጻፍ(ርዝመት(ዝ))

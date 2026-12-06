@@ -121,16 +121,22 @@ function runSnippet(snippet: HTMLElement, source: string): void {
   const out = snippet.querySelector('.snip-out');
   if (!(out instanceof HTMLElement)) return;
 
-  const input = (snippet.dataset.input ?? '').split('\n').filter((line) => line !== '');
+  // Every line, blank ones included: the build serves them all, and an
+  // empty answer is an answer (pressing Enter at a prompt).
+  const input = snippet.dataset.input === undefined ? [] : snippet.dataset.input.split('\n');
   // The clock, as the playground does. `evaluate` defaults both to fixed
   // values so the build can verify a snippet's output (SITE.md §2) — but a
   // reader pressing Run on the chance lesson should get different dice, and
   // on the calendar lesson today's date rather than 1962.
+  // A snippet that comes with typed answers keeps the build's fixed seed:
+  // its answers were written for the numbers that seed draws, and new
+  // numbers with the same answers make nonsense — a guessing game guessing
+  // 10, 15 and 13 at a number it never chose.
   const reply = evaluate({
     source,
     input,
     maxSteps: MAX_STEPS,
-    seed: Date.now(),
+    ...(input.length > 0 ? {} : { seed: Date.now() }),
     now: Date.now(),
   });
 
@@ -142,7 +148,12 @@ function runSnippet(snippet: HTMLElement, source: string): void {
   out.hidden = false;
   // No longer the build's verified output, so the page stops claiming it is.
   snippet.classList.add('snip-ran');
-  out.innerHTML = snippetOutputHtml(printed, error);
+  // The code in the error links to the reference, in the page's language.
+  out.innerHTML = snippetOutputHtml(
+    printed,
+    error,
+    document.documentElement.lang === 'en' ? 'en' : 'am',
+  );
 }
 
 function setUpSnippet(snippet: HTMLElement): void {

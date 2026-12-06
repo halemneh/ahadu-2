@@ -1,0 +1,7 @@
+# `=` for `==` in a condition is one mistake, reported once — not again for
+# every line of the block it was opening (§9.3).
+# expect-error: AH2001 at 5:7
+ሀ = 1
+ሀ = 1 ከሆነ፦
+    ጻፍ(ሀ)
+    ጻፍ(2)

@@ -458,6 +458,23 @@ pre code {
   font: inherit;
 }
 
+/*
+ * A plain code block — a shell command in the lesson on running Ahadu at a
+ * terminal. Not a snippet: nothing runs it. Styled like one, so it reads as
+ * code, and it scrolls sideways rather than pushing a phone's page wider.
+ */
+.doc pre:not([class]) {
+  margin: 0 0 1.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--surface-1);
+  font-family: var(--code);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+
 .snip-backdrop {
   color: var(--ink);
   pointer-events: none;
@@ -581,8 +598,39 @@ pre code {
 }
 
 /* The error a snippet stopped on, after whatever it printed first. */
+.snip-typed {
+  margin: 0.5rem 0 0;
+  /* In line with the bar above it. */
+  padding: 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.snip-typed kbd {
+  display: inline-block;
+  margin: 0 0.15rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--code);
+  font-size: 0.9em;
+}
+
 .snip-err {
   color: var(--bad);
+}
+
+/*
+ * The code at the start of the error links to its entry in the reference
+ * (SITE.md §5). It keeps the error's colour; the underline is what says it
+ * is a link. `inline-block` makes the target the height of the line it sits
+ * on — over 24px — rather than the height of the letters.
+ */
+.snip-err a {
+  display: inline-block;
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 
 /* ---- prev / next ---- */
@@ -1227,4 +1275,56 @@ body:has(.fidel) .foot {
   .fn-io {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- the reference's errors ---- */
+
+/*
+ * A code in the tables links to its entry below. It keeps the cell's ink —
+ * the link colour on the code's tint over a striped row fell below AA in the
+ * light theme — and the underline says it is a link. `inline-block` makes
+ * the target the row's line height rather than the letters'.
+ */
+.doc table.ref td a {
+  display: inline-block;
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+/*
+ * One entry per code: its message, what it means, a program that raises it,
+ * and the fix. The programs are ordinary live snippets, so the entry adds
+ * only a heading and two sentences around them — and space above, which is
+ * what separates one entry from the next.
+ */
+.err {
+  margin: 2.4rem 0 0;
+}
+
+.err-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.err-head code {
+  font-family: var(--code);
+  font-weight: 700;
+}
+
+.doc .err-head code {
+  padding: 0;
+  background: none;
+}
+
+.err-msg {
+  font-weight: 400;
+}
+
+.doc .err-means,
+.doc .err-fix {
+  max-width: 44rem;
 }

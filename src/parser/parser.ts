@@ -264,14 +264,62 @@ class Parser {
     return t;
   }
 
-  /** Consumes the matching closer, or reports `AH2002` and leaves the cursor put. */
+  /**
+   * Consumes the matching closer, or reports why it is not there and leaves
+   * the cursor put.
+   *
+   * `AH2002` only when the closer really is missing: the line ended, or the
+   * wrong closer came. Anything else means the closer may well be there,
+   * further on, and something unexpected stands in front of it — most often
+   * `=` where `==` was meant, as in `ጻፍ(ሀ = 1)`. Telling that learner they
+   * forgot a bracket they can see sends them looking in the wrong place.
+   */
   private closeGroup(closer: TokenType, open: Token): Token | null {
     this.groupDepth = Math.max(0, this.groupDepth - 1);
     if (this.check(closer)) return this.advance();
-    // Naming the opener's line matters most in exactly the case that is
-    // hardest to see: a bracket left open several lines earlier.
-    this.report(AH2002, this.peek(), msg.missingCloser(closer === 'RPAREN' ? ')' : ']', open.line));
+    const t = this.peek();
+    const symbol = closer === 'RPAREN' ? ')' : ']';
+    // Inside brackets a line break is skipped (§5.1), so a closer forgotten at
+    // the end of one line shows up as the next line's first word. That word
+    // starting a new line is the sign the closer is missing.
+    let back = this.pos - 1;
+    while (back > 0 && ['NEWLINE', 'INDENT'].includes((this.tokens[back] as Token).type)) back -= 1;
+    const nextLine = t.line > (this.tokens[back] as Token).line;
+    const endsHere =
+      nextLine ||
+      t.type === 'NEWLINE' ||
+      t.type === 'EOF' ||
+      t.type === 'INDENT' ||
+      t.type === 'THEN' ||
+      t.type === 'RPAREN' ||
+      t.type === 'RBRACKET';
+    if (endsHere) {
+      // Naming the opener's line matters most in exactly the case that is
+      // hardest to see: a bracket left open several lines earlier.
+      this.report(AH2002, t, msg.missingCloser(symbol, open.line));
+    } else if (t.type === 'ASSIGN') {
+      this.report(AH2001, t, msg.ASSIGN_INSIDE_BRACKETS);
+    } else {
+      this.report(AH2001, t, msg.expectedCommaOr(symbol));
+    }
     return null;
+  }
+
+  /**
+   * Reports that a name was expected here. When the word in its place is one
+   * reserved for later (§3.2), says that instead — `AH2010` — because the
+   * learner did write a name; it is just one the language keeps for itself.
+   */
+  private reportMissingName(code: string, message: string): void {
+    const t = this.peek();
+    if (t.type === 'KEYWORD') {
+      const sub = t.value as KeywordType;
+      if (sub.startsWith('RESERVED_')) {
+        this.report(AH2010, t, msg.reservedWord(RESERVED_SPELLINGS[sub] ?? sub));
+        return;
+      }
+    }
+    this.report(code, t, message);
   }
 
   // =========================================================================
@@ -435,6 +483,14 @@ class Parser {
       if (endsWithBlock(statement)) return;
 
       const terminator = this.consumeTerminator();
+      // A line abandoned after a mistake that ended in `፦` was opening a
+      // block. Its indented body goes with it, rather than each of its lines
+      // being reported again as indented too far (§9.3): `ሀ = 1 ከሆነ፦`, or a
+      // misspelt `ከሆን፦`, is one mistake, not one per line beneath it.
+      if (terminator === 'missing' && this.abandonedLineOpenedBlock()) {
+        this.skipIndentedLines(indent);
+        return;
+      }
       if (terminator !== 'stop') return;
       if (this.check('NEWLINE') || this.isAtEnd()) return;
     }
@@ -461,14 +517,41 @@ class Parser {
     }
 
     // Something is left over on the line. A second `=` is common enough to
-    // name outright (§7.1).
+    // name outright (§7.1), and so is `=` written for `==` in a condition:
+    // `ሀ = 1 ከሆነ፦` parses as an assignment followed by a stray `ከሆነ`.
+    const t = this.peek();
+    const conditionAfterAssignment =
+      t.type === 'KEYWORD' &&
+      (t.value === 'IF' || t.value === 'WHILE') &&
+      this.assignedOnThisLine();
     this.report(
       AH2001,
-      this.peek(),
-      this.check('ASSIGN') ? msg.CHAINED_ASSIGNMENT : msg.UNEXPECTED_AFTER_STATEMENT,
+      t,
+      this.check('ASSIGN')
+        ? msg.CHAINED_ASSIGNMENT
+        : conditionAfterAssignment
+          ? msg.ASSIGN_IN_CONDITION
+          : msg.UNEXPECTED_AFTER_STATEMENT,
     );
     this.synchronize();
     return 'missing';
+  }
+
+  /** Whether the line just skipped by `synchronize` ended with `፦`. */
+  private abandonedLineOpenedBlock(): boolean {
+    const newline = this.tokens[this.pos - 1];
+    const last = this.tokens[this.pos - 2];
+    return newline?.type === 'NEWLINE' && last?.type === 'THEN';
+  }
+
+  /** Whether an `=` came earlier on the line the cursor is on. */
+  private assignedOnThisLine(): boolean {
+    for (let i = this.pos - 1; i >= 0; i -= 1) {
+      const type = (this.tokens[i] as Token).type;
+      if (type === 'NEWLINE' || type === 'INDENT') return false;
+      if (type === 'ASSIGN') return true;
+    }
+    return false;
   }
 
   // =========================================================================
@@ -553,7 +636,7 @@ class Parser {
     const declaredType = DECLARED_TYPES[kw.value as KeywordType] as DeclaredType;
 
     if (!this.check('IDENTIFIER')) {
-      this.report(AH2001, this.peek(), msg.EXPECTED_VARIABLE_NAME);
+      this.reportMissingName(AH2001, msg.EXPECTED_VARIABLE_NAME);
       this.synchronize();
       return null;
     }
@@ -659,7 +742,7 @@ class Parser {
 
   /** `<collection> ለእያንዳንዱ <name>፦` (§7.4). */
   private parseForEachTail(collection: Expression, indent: number): Statement {
-    const kw = this.advance(); // ለእያንዳንዱ
+    this.advance(); // ለእያንዳንዱ
 
     // A missing name is reported but does not abandon the statement: the block
     // is still parsed, so one forgotten word does not cascade into every line
@@ -668,7 +751,7 @@ class Parser {
     if (this.check('IDENTIFIER')) {
       name = String(this.advance().value);
     } else {
-      this.report(AH2001, this.peek() ?? kw, msg.FOREACH_NEEDS_NAME);
+      this.reportMissingName(AH2001, msg.FOREACH_NEEDS_NAME);
     }
 
     const body = this.parseBlock(indent);
@@ -688,7 +771,7 @@ class Parser {
     if (this.check('IDENTIFIER')) {
       name = String(this.advance().value);
     } else {
-      this.report(AH2001, this.peek(), msg.EXPECTED_FUNCTION_NAME);
+      this.reportMissingName(AH2001, msg.EXPECTED_FUNCTION_NAME);
     }
 
     const params = this.parseParams();
@@ -731,7 +814,7 @@ class Parser {
     if (!this.check('RPAREN')) {
       for (;;) {
         if (!this.check('IDENTIFIER')) {
-          this.report(AH2001, this.peek(), msg.EXPECTED_PARAMETER);
+          this.reportMissingName(AH2001, msg.EXPECTED_PARAMETER);
           break;
         }
         const token = this.advance();
@@ -760,7 +843,7 @@ class Parser {
     if (this.check('IDENTIFIER')) {
       name = String(this.advance().value);
     } else {
-      this.report(AH2001, this.peek(), msg.EXPECTED_CLASS_NAME);
+      this.reportMissingName(AH2001, msg.EXPECTED_CLASS_NAME);
     }
 
     let parent: string | null = null;
@@ -878,7 +961,7 @@ class Parser {
     if (start.type === 'KEYWORD') {
       const named = DECLARED_TYPES[start.value as KeywordType];
       if (named === undefined) {
-        this.report(AH2013, start, msg.ILLEGAL_CLASS_MEMBER);
+        this.reportMissingName(AH2013, msg.ILLEGAL_CLASS_MEMBER);
         this.synchronize();
         return null;
       }
@@ -887,14 +970,22 @@ class Parser {
     }
 
     if (!this.check('IDENTIFIER')) {
-      this.report(AH2013, this.peek(), msg.ILLEGAL_CLASS_MEMBER);
+      this.reportMissingName(AH2013, msg.ILLEGAL_CLASS_MEMBER);
       this.synchronize();
       return null;
     }
     const name = this.advance();
 
     if (!this.match('ASSIGN')) {
-      this.report(AH2013, name, msg.attributeNeedsValue(String(name.value)));
+      // `ስም` alone is an attribute missing its value. `ጻፍ(ስም)` is not an
+      // attribute at all — a statement written in the class body — and
+      // telling the learner that "ጻፍ" needs a default value misleads them.
+      const bare = this.atStatementEnd();
+      this.report(
+        AH2013,
+        name,
+        bare ? msg.attributeNeedsValue(String(name.value)) : msg.ILLEGAL_CLASS_MEMBER,
+      );
       this.synchronize();
       return null;
     }
@@ -1155,7 +1246,7 @@ class Parser {
       if (this.check('DOT')) {
         this.advance();
         if (!this.check('IDENTIFIER')) {
-          this.report(AH2001, this.peek(), msg.EXPECTED_MEMBER_NAME);
+          this.reportMissingName(AH2001, msg.EXPECTED_MEMBER_NAME);
           return expression;
         }
         const property = this.advance();
